@@ -1,0 +1,1086 @@
+#include "preprocess.h"
+
+#define RETURN0     0x00
+#define RETURN0AND1 0x10
+
+Preprocess::Preprocess()
+  :feature_enabled(0), lidar_type(AVIA), blind(0.01), point_filter_num(1), specular_enabled(false),
+   intensity_ratio_threshold_(2.0), intensity_ratio_weight_(0.45), range_jump_threshold_(0.06), range_jump_weight_(0.45),
+   edge_structure_bonus_(0.25), nn_spread_threshold_(0.05), nn_spread_weight_(0.1)
+{
+  inf_bound = 10;
+  N_SCANS   = 6;
+  SCAN_RATE = 10;
+  group_size = 8;
+  disA = 0.01;
+  disA = 0.1; // B?
+  p2l_ratio = 225;
+  limit_maxmid =6.25;
+  limit_midmin =6.25;
+  limit_maxmin = 3.24;
+  jump_up_limit = 170.0;
+  jump_down_limit = 8.0;
+  cos160 = 160.0;
+  edgea = 2;
+  edgeb = 0.1;
+  smallp_intersect = 172.5;
+  smallp_ratio = 1.2;
+  given_offset_time = false;
+
+  jump_up_limit = cos(jump_up_limit/180*M_PI);
+  jump_down_limit = cos(jump_down_limit/180*M_PI);
+  cos160 = cos(cos160/180*M_PI);
+  smallp_intersect = cos(smallp_intersect/180*M_PI);
+}
+
+Preprocess::~Preprocess() {}
+
+void Preprocess::set(bool feat_en, int lid_type, double bld, int pfilt_num)
+{
+  feature_enabled = feat_en;
+  lidar_type = lid_type;
+  blind = bld;
+  point_filter_num = pfilt_num;
+}
+
+void Preprocess::set_specular_parameters(
+  bool enable_specular,
+  double intensity_ratio_threshold,
+  double intensity_ratio_weight,
+  double range_jump_threshold,
+  double range_jump_weight,
+  double edge_structure_bonus,
+  double nn_spread_threshold,
+  double nn_spread_weight)
+{
+  specular_enabled = enable_specular;
+  intensity_ratio_threshold_ = intensity_ratio_threshold;
+  intensity_ratio_weight_ = intensity_ratio_weight;
+  range_jump_threshold_ = range_jump_threshold;
+  range_jump_weight_ = range_jump_weight;
+  edge_structure_bonus_ = edge_structure_bonus;
+  nn_spread_threshold_ = nn_spread_threshold;
+  nn_spread_weight_ = nn_spread_weight;
+}
+
+
+void Preprocess::process(const sensor_msgs::PointCloud2::ConstPtr &msg, PointCloudXYZI::Ptr &pcl_out)
+{
+  switch (time_unit)
+  {
+    case SEC:
+      time_unit_scale = 1.e3f;
+      break;
+    case MS:
+      time_unit_scale = 1.f;
+      break;
+    case US:
+      time_unit_scale = 1.e-3f;
+      break;
+    case NS:
+      time_unit_scale = 1.e-6f;
+      break;
+    default:
+      time_unit_scale = 1.f;
+      break;
+  }
+
+  switch (lidar_type)
+  {
+  case OUST64:
+    oust64_handler(msg);
+    break;
+
+  case VELO16:
+    velodyne_handler(msg);
+    break;
+  
+  default:
+    printf("Error LiDAR Type");
+    break;
+  }
+  *pcl_out = pl_surf;
+}
+
+void Preprocess::oust64_handler(const sensor_msgs::PointCloud2::ConstPtr &msg)
+{
+  pl_surf.clear();
+  pl_surf_source_indices.clear();
+  pl_corn.clear();
+  pl_full.clear();
+  pcl::PointCloud<ouster_ros::Point> pl_orig;
+  pcl::fromROSMsg(*msg, pl_orig);
+  int plsize = pl_orig.size();
+  pl_corn.reserve(plsize);
+  pl_surf.reserve(plsize);
+  vector<int> surf_rings;
+  surf_rings.reserve(plsize);
+  if (feature_enabled)
+  {
+    for (int i = 0; i < N_SCANS; i++)
+    {
+      pl_buff[i].clear();
+      pl_buff[i].reserve(plsize);
+    }
+
+    for (uint i = 0; i < plsize; i++)
+    {
+      double range = pl_orig.points[i].x * pl_orig.points[i].x + pl_orig.points[i].y * pl_orig.points[i].y + pl_orig.points[i].z * pl_orig.points[i].z;
+      if (range < (blind * blind)) continue;
+      Eigen::Vector3d pt_vec;
+      PointType added_pt;
+      added_pt.x = pl_orig.points[i].x;
+      added_pt.y = pl_orig.points[i].y;
+      added_pt.z = pl_orig.points[i].z;
+      added_pt.intensity = pl_orig.points[i].intensity;
+      added_pt.normal_x = 0;
+      added_pt.normal_y = 0;
+      added_pt.normal_z = 0;
+      double yaw_angle = atan2(added_pt.y, added_pt.x) * 57.3;
+      if (yaw_angle >= 180.0)
+        yaw_angle -= 360.0;
+      if (yaw_angle <= -180.0)
+        yaw_angle += 360.0;
+
+      added_pt.curvature = pl_orig.points[i].t * time_unit_scale;
+      if(pl_orig.points[i].ring < N_SCANS)
+      {
+        pl_buff[pl_orig.points[i].ring].push_back(added_pt);
+      }
+    }
+
+    for (int j = 0; j < N_SCANS; j++)
+    {
+      PointCloudXYZI &pl = pl_buff[j];
+      int linesize = pl.size();
+      if (linesize < 2) continue;
+      if (specular_enabled)
+      {
+        compute_specular_scores(pl);
+      }
+      vector<orgtype> &types = typess[j];
+      types.clear();
+      types.resize(linesize);
+      linesize--;
+      for (uint i = 0; i < linesize; i++)
+      {
+        types[i].range = sqrt(pl[i].x * pl[i].x + pl[i].y * pl[i].y);
+        vx = pl[i].x - pl[i + 1].x;
+        vy = pl[i].y - pl[i + 1].y;
+        vz = pl[i].z - pl[i + 1].z;
+        types[i].dista = vx * vx + vy * vy + vz * vz;
+      }
+      types[linesize].range = sqrt(pl[linesize].x * pl[linesize].x + pl[linesize].y * pl[linesize].y);
+      give_feature(pl, types);
+    }
+    
+  }
+  else
+  {
+    double time_stamp = msg->header.stamp.toSec();
+    // cout << "===================================" << endl;
+    // printf("Pt size = %d, N_SCANS = %d\r\n", plsize, N_SCANS);
+    for (int i = 0; i < pl_orig.points.size(); i++)
+    {
+      if (i % point_filter_num != 0) continue;
+
+      double range = pl_orig.points[i].x * pl_orig.points[i].x + pl_orig.points[i].y * pl_orig.points[i].y + pl_orig.points[i].z * pl_orig.points[i].z;
+      
+      if (range < (blind * blind)) continue;
+      
+      Eigen::Vector3d pt_vec;
+      PointType added_pt;
+      added_pt.x = pl_orig.points[i].x;
+      added_pt.y = pl_orig.points[i].y;
+      added_pt.z = pl_orig.points[i].z;
+      added_pt.intensity = pl_orig.points[i].intensity;
+      added_pt.normal_x = 0;
+      added_pt.normal_y = 0;
+      added_pt.normal_z = 0;
+      added_pt.curvature = pl_orig.points[i].t * time_unit_scale; // curvature unit: ms
+
+      pl_surf.points.push_back(added_pt);
+      pl_surf_source_indices.push_back(i);
+      surf_rings.push_back(pl_orig.points[i].ring);
+    }
+    
+    if (specular_enabled)
+    {
+      compute_specular_scores_ringwise(pl_surf, surf_rings);
+    }
+  }
+}
+
+void Preprocess::velodyne_handler(const sensor_msgs::PointCloud2::ConstPtr &msg)
+{
+  pl_surf.clear();
+  pl_surf_source_indices.clear();
+  pl_corn.clear();
+    pl_full.clear();
+
+    pcl::PointCloud<velodyne_ros::Point> pl_orig;
+    pcl::fromROSMsg(*msg, pl_orig);
+    int plsize = pl_orig.points.size();
+    if (plsize == 0) return;
+    pl_surf.reserve(plsize);
+    vector<int> surf_rings;
+    surf_rings.reserve(plsize);
+
+    /*** These variables only works when no point timestamps given ***/
+    double omega_l = 0.361 * SCAN_RATE;       // scan angular velocity
+    std::vector<bool> is_first(N_SCANS,true);
+    std::vector<double> yaw_fp(N_SCANS, 0.0);      // yaw of first scan point
+    std::vector<float> yaw_last(N_SCANS, 0.0);   // yaw of last scan point
+    std::vector<float> time_last(N_SCANS, 0.0);  // last offset time
+    /*****************************************************************/
+
+    if (pl_orig.points[plsize - 1].time > 0)
+    {
+      given_offset_time = true;
+    }
+    else
+    {
+      given_offset_time = false;
+      double yaw_first = atan2(pl_orig.points[0].y, pl_orig.points[0].x) * 57.29578;
+      double yaw_end  = yaw_first;
+      int layer_first = pl_orig.points[0].ring;
+      for (uint i = plsize - 1; i > 0; i--)
+      {
+        if (pl_orig.points[i].ring == layer_first)
+        {
+          yaw_end = atan2(pl_orig.points[i].y, pl_orig.points[i].x) * 57.29578;
+          break;
+        }
+      }
+    }
+
+    if(feature_enabled)
+    {
+      for (int i = 0; i < N_SCANS; i++)
+      {
+        pl_buff[i].clear();
+        pl_buff[i].reserve(plsize);
+      }
+      
+      for (int i = 0; i < plsize; i++)
+      {
+        PointType added_pt;
+        added_pt.normal_x = 0;
+        added_pt.normal_y = 0;
+        added_pt.normal_z = 0;
+        int layer  = pl_orig.points[i].ring;
+        if (layer >= N_SCANS) continue;
+        added_pt.x = pl_orig.points[i].x;
+        added_pt.y = pl_orig.points[i].y;
+        added_pt.z = pl_orig.points[i].z;
+        added_pt.intensity = pl_orig.points[i].intensity;
+        added_pt.curvature = pl_orig.points[i].time * time_unit_scale; // units: ms
+
+        if (!given_offset_time)
+        {
+          double yaw_angle = atan2(added_pt.y, added_pt.x) * 57.2957;
+          if (is_first[layer])
+          {
+            // printf("layer: %d; is first: %d", layer, is_first[layer]);
+              yaw_fp[layer]=yaw_angle;
+              is_first[layer]=false;
+              added_pt.curvature = 0.0;
+              yaw_last[layer]=yaw_angle;
+              time_last[layer]=added_pt.curvature;
+              continue;
+          }
+
+          if (yaw_angle <= yaw_fp[layer])
+          {
+            added_pt.curvature = (yaw_fp[layer]-yaw_angle) / omega_l;
+          }
+          else
+          {
+            added_pt.curvature = (yaw_fp[layer]-yaw_angle+360.0) / omega_l;
+          }
+
+          if (added_pt.curvature < time_last[layer])  added_pt.curvature+=360.0/omega_l;
+
+          yaw_last[layer] = yaw_angle;
+          time_last[layer]=added_pt.curvature;
+        }
+
+        pl_buff[layer].points.push_back(added_pt);
+      }
+
+      for (int j = 0; j < N_SCANS; j++)
+      {
+        PointCloudXYZI &pl = pl_buff[j];
+        int linesize = pl.size();
+        if (linesize < 2) continue;
+        if (specular_enabled)
+        {
+          compute_specular_scores(pl);
+        }
+        vector<orgtype> &types = typess[j];
+        types.clear();
+        types.resize(linesize);
+        linesize--;
+        for (uint i = 0; i < linesize; i++)
+        {
+          types[i].range = sqrt(pl[i].x * pl[i].x + pl[i].y * pl[i].y);
+          vx = pl[i].x - pl[i + 1].x;
+          vy = pl[i].y - pl[i + 1].y;
+          vz = pl[i].z - pl[i + 1].z;
+          types[i].dista = vx * vx + vy * vy + vz * vz;
+        }
+        types[linesize].range = sqrt(pl[linesize].x * pl[linesize].x + pl[linesize].y * pl[linesize].y);
+        give_feature(pl, types);
+      }
+    }
+    else
+    {
+      for (int i = 0; i < plsize; i++)
+      {
+        PointType added_pt;
+        // cout<<"!!!!!!"<<i<<" "<<plsize<<endl;
+        
+        added_pt.normal_x = 0;
+        added_pt.normal_y = 0;
+        added_pt.normal_z = 0;
+        added_pt.x = pl_orig.points[i].x;
+        added_pt.y = pl_orig.points[i].y;
+        added_pt.z = pl_orig.points[i].z;
+        added_pt.intensity = pl_orig.points[i].intensity;
+        added_pt.curvature = pl_orig.points[i].time * time_unit_scale;  // curvature unit: ms // cout<<added_pt.curvature<<endl;
+
+        if (!given_offset_time)
+        {
+          int layer = pl_orig.points[i].ring;
+          double yaw_angle = atan2(added_pt.y, added_pt.x) * 57.2957;
+
+          if (is_first[layer])
+          {
+            // printf("layer: %d; is first: %d", layer, is_first[layer]);
+              yaw_fp[layer]=yaw_angle;
+              is_first[layer]=false;
+              added_pt.curvature = 0.0;
+              yaw_last[layer]=yaw_angle;
+              time_last[layer]=added_pt.curvature;
+              continue;
+          }
+
+          // compute offset time
+          if (yaw_angle <= yaw_fp[layer])
+          {
+            added_pt.curvature = (yaw_fp[layer]-yaw_angle) / omega_l;
+          }
+          else
+          {
+            added_pt.curvature = (yaw_fp[layer]-yaw_angle+360.0) / omega_l;
+          }
+
+          if (added_pt.curvature < time_last[layer])  added_pt.curvature+=360.0/omega_l;
+
+          yaw_last[layer] = yaw_angle;
+          time_last[layer]=added_pt.curvature;
+        }
+
+        if (i % point_filter_num == 0)
+        {
+          if(added_pt.x*added_pt.x+added_pt.y*added_pt.y+added_pt.z*added_pt.z > (blind * blind))
+          {
+            pl_surf.points.push_back(added_pt);
+            pl_surf_source_indices.push_back(i);
+            surf_rings.push_back(pl_orig.points[i].ring);
+          }
+        }
+      }
+    }
+    
+    if (specular_enabled && !feature_enabled)
+    {
+      compute_specular_scores_ringwise(pl_surf, surf_rings);
+    }
+}
+
+void Preprocess::give_feature(pcl::PointCloud<PointType> &pl, vector<orgtype> &types)
+{
+  int plsize = pl.size();
+  int plsize2;
+  if(plsize == 0)
+  {
+    printf("something wrong\n");
+    return;
+  }
+  uint head = 0;
+
+  while(types[head].range < blind)
+  {
+    head++;
+  }
+
+  // Surf
+  plsize2 = (plsize > group_size) ? (plsize - group_size) : 0;
+
+  Eigen::Vector3d curr_direct(Eigen::Vector3d::Zero());
+  Eigen::Vector3d last_direct(Eigen::Vector3d::Zero());
+
+  uint i_nex = 0, i2;
+  uint last_i = 0; uint last_i_nex = 0;
+  int last_state = 0;
+  int plane_type;
+
+  for(uint i=head; i<plsize2; i++)
+  {
+    if(types[i].range < blind)
+    {
+      continue;
+    }
+
+    i2 = i;
+
+    plane_type = plane_judge(pl, types, i, i_nex, curr_direct);
+    
+    if(plane_type == 1)
+    {
+      for(uint j=i; j<=i_nex; j++)
+      { 
+        if(j!=i && j!=i_nex)
+        {
+          types[j].ftype = Real_Plane;
+        }
+        else
+        {
+          types[j].ftype = Poss_Plane;
+        }
+      }
+      
+      // if(last_state==1 && fabs(last_direct.sum())>0.5)
+      if(last_state==1 && last_direct.norm()>0.1)
+      {
+        double mod = last_direct.transpose() * curr_direct;
+        if(mod>-0.707 && mod<0.707)
+        {
+          types[i].ftype = Edge_Plane;
+        }
+        else
+        {
+          types[i].ftype = Real_Plane;
+        }
+      }
+      
+      i = i_nex - 1;
+      last_state = 1;
+    }
+    else // if(plane_type == 2)
+    {
+      i = i_nex;
+      last_state = 0;
+    }
+    // else if(plane_type == 0)
+    // {
+    //   if(last_state == 1)
+    //   {
+    //     uint i_nex_tem;
+    //     uint j;
+    //     for(j=last_i+1; j<=last_i_nex; j++)
+    //     {
+    //       uint i_nex_tem2 = i_nex_tem;
+    //       Eigen::Vector3d curr_direct2;
+
+    //       uint ttem = plane_judge(pl, types, j, i_nex_tem, curr_direct2);
+
+    //       if(ttem != 1)
+    //       {
+    //         i_nex_tem = i_nex_tem2;
+    //         break;
+    //       }
+    //       curr_direct = curr_direct2;
+    //     }
+
+    //     if(j == last_i+1)
+    //     {
+    //       last_state = 0;
+    //     }
+    //     else
+    //     {
+    //       for(uint k=last_i_nex; k<=i_nex_tem; k++)
+    //       {
+    //         if(k != i_nex_tem)
+    //         {
+    //           types[k].ftype = Real_Plane;
+    //         }
+    //         else
+    //         {
+    //           types[k].ftype = Poss_Plane;
+    //         }
+    //       }
+    //       i = i_nex_tem-1;
+    //       i_nex = i_nex_tem;
+    //       i2 = j-1;
+    //       last_state = 1;
+    //     }
+
+    //   }
+    // }
+
+    last_i = i2;
+    last_i_nex = i_nex;
+    last_direct = curr_direct;
+  }
+
+  plsize2 = plsize > 3 ? plsize - 3 : 0;
+  for(uint i=head+3; i<plsize2; i++)
+  {
+    if(types[i].range<blind || types[i].ftype>=Real_Plane)
+    {
+      continue;
+    }
+
+    if(types[i-1].dista<1e-16 || types[i].dista<1e-16)
+    {
+      continue;
+    }
+
+    Eigen::Vector3d vec_a(pl[i].x, pl[i].y, pl[i].z);
+    Eigen::Vector3d vecs[2];
+
+    for(int j=0; j<2; j++)
+    {
+      int m = -1;
+      if(j == 1)
+      {
+        m = 1;
+      }
+
+      if(types[i+m].range < blind)
+      {
+        if(types[i].range > inf_bound)
+        {
+          types[i].edj[j] = Nr_inf;
+        }
+        else
+        {
+          types[i].edj[j] = Nr_blind;
+        }
+        continue;
+      }
+
+      vecs[j] = Eigen::Vector3d(pl[i+m].x, pl[i+m].y, pl[i+m].z);
+      vecs[j] = vecs[j] - vec_a;
+      
+      types[i].angle[j] = vec_a.dot(vecs[j]) / vec_a.norm() / vecs[j].norm();
+      if(types[i].angle[j] < jump_up_limit)
+      {
+        types[i].edj[j] = Nr_180;
+      }
+      else if(types[i].angle[j] > jump_down_limit)
+      {
+        types[i].edj[j] = Nr_zero;
+      }
+    }
+
+    types[i].intersect = vecs[Prev].dot(vecs[Next]) / vecs[Prev].norm() / vecs[Next].norm();
+    if(types[i].edj[Prev]==Nr_nor && types[i].edj[Next]==Nr_zero && types[i].dista>0.0225 && types[i].dista>4*types[i-1].dista)
+    {
+      if(types[i].intersect > cos160)
+      {
+        if(edge_jump_judge(pl, types, i, Prev))
+        {
+          types[i].ftype = Edge_Jump;
+        }
+      }
+    }
+    else if(types[i].edj[Prev]==Nr_zero && types[i].edj[Next]== Nr_nor && types[i-1].dista>0.0225 && types[i-1].dista>4*types[i].dista)
+    {
+      if(types[i].intersect > cos160)
+      {
+        if(edge_jump_judge(pl, types, i, Next))
+        {
+          types[i].ftype = Edge_Jump;
+        }
+      }
+    }
+    else if(types[i].edj[Prev]==Nr_nor && types[i].edj[Next]==Nr_inf)
+    {
+      if(edge_jump_judge(pl, types, i, Prev))
+      {
+        types[i].ftype = Edge_Jump;
+      }
+    }
+    else if(types[i].edj[Prev]==Nr_inf && types[i].edj[Next]==Nr_nor)
+    {
+      if(edge_jump_judge(pl, types, i, Next))
+      {
+        types[i].ftype = Edge_Jump;
+      }
+     
+    }
+    else if(types[i].edj[Prev]>Nr_nor && types[i].edj[Next]>Nr_nor)
+    {
+      if(types[i].ftype == Nor)
+      {
+        types[i].ftype = Wire;
+      }
+    }
+  }
+
+  plsize2 = plsize-1;
+  double ratio;
+  for(uint i=head+1; i<plsize2; i++)
+  {
+    if(types[i].range<blind || types[i-1].range<blind || types[i+1].range<blind)
+    {
+      continue;
+    }
+    
+    if(types[i-1].dista<1e-8 || types[i].dista<1e-8)
+    {
+      continue;
+    }
+
+    if(types[i].ftype == Nor)
+    {
+      if(types[i-1].dista > types[i].dista)
+      {
+        ratio = types[i-1].dista / types[i].dista;
+      }
+      else
+      {
+        ratio = types[i].dista / types[i-1].dista;
+      }
+
+      if(types[i].intersect<smallp_intersect && ratio < smallp_ratio)
+      {
+        if(types[i-1].ftype == Nor)
+        {
+          types[i-1].ftype = Real_Plane;
+        }
+        if(types[i+1].ftype == Nor)
+        {
+          types[i+1].ftype = Real_Plane;
+        }
+        types[i].ftype = Real_Plane;
+      }
+    }
+  }
+
+  int last_surface = -1;
+  for(uint j=head; j<plsize; j++)
+  {
+    if(types[j].ftype==Poss_Plane || types[j].ftype==Real_Plane)
+    {
+      if(last_surface == -1)
+      {
+        last_surface = j;
+      }
+    
+      if(j == uint(last_surface+point_filter_num-1))
+      {
+        PointType ap;
+        ap.x = pl[j].x;
+        ap.y = pl[j].y;
+        ap.z = pl[j].z;
+        ap.intensity = pl[j].intensity;
+        ap.curvature = pl[j].curvature;
+        ap.normal_x = 0;
+        ap.normal_y = 0;
+        ap.normal_z = 0;
+        pl_surf.push_back(ap);
+
+        last_surface = -1;
+      }
+    }
+    else
+    {
+      if(types[j].ftype==Edge_Jump || types[j].ftype==Edge_Plane)
+      {
+        pl_corn.push_back(pl[j]);
+      }
+      if(last_surface != -1)
+      {
+        PointType ap;
+        ap.x = 0; ap.y = 0; ap.z = 0; ap.intensity = 0; ap.curvature = 0;
+        ap.normal_x = 0; ap.normal_y = 0; ap.normal_z = 0;
+        for(uint k=last_surface; k<j; k++)
+        {
+          ap.x += pl[k].x;
+          ap.y += pl[k].y;
+          ap.z += pl[k].z;
+          ap.intensity += pl[k].intensity;
+          ap.curvature += pl[k].curvature;
+        }
+        ap.x /= (j-last_surface);
+        ap.y /= (j-last_surface);
+        ap.z /= (j-last_surface);
+        ap.intensity /= (j-last_surface);
+        ap.curvature /= (j-last_surface);
+        ap.normal_x = 0;
+        ap.normal_y = 0;
+        ap.normal_z = 0;
+        pl_surf.push_back(ap);
+      }
+      last_surface = -1;
+    }
+  }
+}
+
+
+int Preprocess::plane_judge(const PointCloudXYZI &pl, vector<orgtype> &types, uint i_cur, uint &i_nex, Eigen::Vector3d &curr_direct)
+{
+  double group_dis = disA*types[i_cur].range + disB;
+  group_dis = group_dis * group_dis;
+  // i_nex = i_cur;
+
+  double two_dis;
+  vector<double> disarr;
+  disarr.reserve(20);
+
+  for(i_nex=i_cur; i_nex<i_cur+group_size; i_nex++)
+  {
+    if(types[i_nex].range < blind)
+    {
+      curr_direct.setZero();
+      return 2;
+    }
+    disarr.push_back(types[i_nex].dista);
+  }
+  
+  for(;;)
+  {
+    if((i_cur >= pl.size()) || (i_nex >= pl.size())) break;
+
+    if(types[i_nex].range < blind)
+    {
+      curr_direct.setZero();
+      return 2;
+    }
+    vx = pl[i_nex].x - pl[i_cur].x;
+    vy = pl[i_nex].y - pl[i_cur].y;
+    vz = pl[i_nex].z - pl[i_cur].z;
+    two_dis = vx*vx + vy*vy + vz*vz;
+    if(two_dis >= group_dis)
+    {
+      break;
+    }
+    disarr.push_back(types[i_nex].dista);
+    i_nex++;
+  }
+
+  double leng_wid = 0;
+  double v1[3], v2[3];
+  for(uint j=i_cur+1; j<i_nex; j++)
+  {
+    if((j >= pl.size()) || (i_cur >= pl.size())) break;
+    v1[0] = pl[j].x - pl[i_cur].x;
+    v1[1] = pl[j].y - pl[i_cur].y;
+    v1[2] = pl[j].z - pl[i_cur].z;
+
+    v2[0] = v1[1]*vz - vy*v1[2];
+    v2[1] = v1[2]*vx - v1[0]*vz;
+    v2[2] = v1[0]*vy - vx*v1[1];
+
+    double lw = v2[0]*v2[0] + v2[1]*v2[1] + v2[2]*v2[2];
+    if(lw > leng_wid)
+    {
+      leng_wid = lw;
+    }
+  }
+
+
+  if((two_dis*two_dis/leng_wid) < p2l_ratio)
+  {
+    curr_direct.setZero();
+    return 0;
+  }
+
+  uint disarrsize = disarr.size();
+  for(uint j=0; j<disarrsize-1; j++)
+  {
+    for(uint k=j+1; k<disarrsize; k++)
+    {
+      if(disarr[j] < disarr[k])
+      {
+        leng_wid = disarr[j];
+        disarr[j] = disarr[k];
+        disarr[k] = leng_wid;
+      }
+    }
+  }
+
+  if(disarr[disarr.size()-2] < 1e-16)
+  {
+    curr_direct.setZero();
+    return 0;
+  }
+
+  if(lidar_type==AVIA)
+  {
+    double dismax_mid = disarr[0]/disarr[disarrsize/2];
+    double dismid_min = disarr[disarrsize/2]/disarr[disarrsize-2];
+
+    if(dismax_mid>=limit_maxmid || dismid_min>=limit_midmin)
+    {
+      curr_direct.setZero();
+      return 0;
+    }
+  }
+  else
+  {
+    double dismax_min = disarr[0] / disarr[disarrsize-2];
+    if(dismax_min >= limit_maxmin)
+    {
+      curr_direct.setZero();
+      return 0;
+    }
+  }
+  
+  curr_direct << vx, vy, vz;
+  curr_direct.normalize();
+  return 1;
+}
+
+bool Preprocess::edge_jump_judge(const PointCloudXYZI &pl, vector<orgtype> &types, uint i, Surround nor_dir)
+{
+  if(nor_dir == 0)
+  {
+    if(types[i-1].range<blind || types[i-2].range<blind)
+    {
+      return false;
+    }
+  }
+  else if(nor_dir == 1)
+  {
+    if(types[i+1].range<blind || types[i+2].range<blind)
+    {
+      return false;
+    }
+  }
+  double d1 = types[i+nor_dir-1].dista;
+  double d2 = types[i+3*nor_dir-2].dista;
+  double d;
+
+  if(d1<d2)
+  {
+    d = d1;
+    d1 = d2;
+    d2 = d;
+  }
+
+  d1 = sqrt(d1);
+  d2 = sqrt(d2);
+
+ 
+  if(d1>edgea*d2 || (d1-d2)>edgeb)
+  {
+    return false;
+  }
+  
+  return true;
+}
+
+void Preprocess::compute_specular_scores(PointCloudXYZI &pl)
+{
+  int plsize = pl.size();
+  
+  if (plsize == 0) return;
+  
+  for (int i = 0; i < plsize; i++)
+  {
+    // Compute individual heuristics
+    double intensity_score = compute_intensity_ratio(pl, i, 3);
+    double range_jump_score = compute_range_jump(pl, i, 3);
+    double edge_penalty = compute_edge_structure_penalty(pl, i, 3);
+    
+    // Intensity and range are direct mirror evidence. Structure is only a guard.
+    double total_weight = intensity_ratio_weight_ + range_jump_weight_;
+    if (total_weight < 1e-6) total_weight = 1.0;
+    
+    double w_intensity = intensity_ratio_weight_ / total_weight;
+    double w_range = range_jump_weight_ / total_weight;
+    
+    double weighted_score = w_intensity * intensity_score +
+                            w_range * range_jump_score;
+    double direct_score = max(intensity_score, range_jump_score);
+    double combined_score = max(weighted_score, direct_score);
+    
+    // Locally coherent scan structure is more likely to be a real surface.
+    combined_score *= (1.0 - edge_structure_bonus_ * edge_penalty);
+    
+    // Clamp to [0, 1]
+    combined_score = max(0.0, min(1.0, combined_score));
+    
+    // Store in point's normal fields
+    pl[i].normal_x = combined_score;        // Specular suspicion score
+    pl[i].normal_y = intensity_score;       // Intensity ratio (auxiliary)
+    pl[i].normal_z = range_jump_score;      // Range jump (auxiliary)
+  }
+}
+
+void Preprocess::compute_specular_scores_ringwise(
+  PointCloudXYZI &pl,
+  const vector<int> &rings)
+{
+  if (pl.empty() || rings.size() != pl.size()) return;
+
+  vector<vector<int>> ring_indices(max(1, N_SCANS));
+  for (int i = 0; i < static_cast<int>(pl.size()); i++)
+  {
+    int ring = rings[i];
+    if (ring >= 0 && ring < static_cast<int>(ring_indices.size()))
+    {
+      ring_indices[ring].push_back(i);
+    }
+  }
+
+  for (const vector<int> &indices : ring_indices)
+  {
+    if (indices.empty()) continue;
+    PointCloudXYZI ring_cloud;
+    ring_cloud.reserve(indices.size());
+    for (int index : indices)
+    {
+      ring_cloud.push_back(pl[index]);
+    }
+    compute_specular_scores(ring_cloud);
+    for (int i = 0; i < static_cast<int>(indices.size()); i++)
+    {
+      pl[indices[i]].normal_x = ring_cloud[i].normal_x;
+      pl[indices[i]].normal_y = ring_cloud[i].normal_y;
+      pl[indices[i]].normal_z = ring_cloud[i].normal_z;
+    }
+  }
+}
+
+double Preprocess::compute_intensity_ratio(const PointCloudXYZI &pl, int idx, int neighborhood_size)
+{
+  if (pl.size() < 3) return 0.0;
+
+  idx = max(0, min((int)pl.size() - 1, idx));
+  double curr_intensity = pl[idx].intensity;
+  
+  // Compute neighborhood intensity average
+  double intensity_sum = 0.0;
+  int count = 0;
+  
+  int start = max(0, idx - neighborhood_size);
+  int end = min((int)pl.size() - 1, idx + neighborhood_size);
+  
+  for (int i = start; i <= end; i++)
+  {
+    if (i != idx)
+    {
+      intensity_sum += pl[i].intensity;
+      count++;
+    }
+  }
+  
+  if (count == 0) return 0.0;
+  double avg_intensity = intensity_sum / count;
+  
+  // Avoid division by zero
+  if (avg_intensity < 1e-6) return 0.0;
+  
+  double ratio = curr_intensity / (avg_intensity + 1e-6);
+  
+  // Normalize ratio to [0, 1]
+  // Very high intensity ratio -> suspicious
+  double ratio_score = 0.0;
+  if (ratio > intensity_ratio_threshold_)
+  {
+    ratio_score = min(1.0, (ratio - intensity_ratio_threshold_) / intensity_ratio_threshold_);
+  }
+  
+  return ratio_score;
+}
+
+double Preprocess::compute_range_jump(const PointCloudXYZI &pl, int idx, int neighborhood_size)
+{
+  if (pl.size() < 3) return 0.0;
+
+  idx = max(0, min((int)pl.size() - 1, idx));
+  double curr_range = get_range(pl[idx]);
+  vector<double> left_ranges;
+  vector<double> right_ranges;
+  for (int i = max(0, idx - neighborhood_size); i < idx; i++)
+    left_ranges.push_back(get_range(pl[i]));
+  for (int i = idx + 1; i <= min((int)pl.size() - 1, idx + neighborhood_size); i++)
+    right_ranges.push_back(get_range(pl[i]));
+
+  if (left_ranges.empty() || right_ranges.empty()) return 0.0;
+  sort(left_ranges.begin(), left_ranges.end());
+  sort(right_ranges.begin(), right_ranges.end());
+  double left_median = left_ranges[left_ranges.size() / 2];
+  double right_median = right_ranges[right_ranges.size() / 2];
+  double reference_range = 0.5 * (left_median + right_median);
+
+  // Real depth edges have inconsistent support on the two sides. Mirror ghosts
+  // are isolated returns whose two sides still agree on the physical surface.
+  double support_tolerance = max(
+    2.0 * range_jump_threshold_,
+    0.05 * reference_range
+  );
+  if (fabs(left_median - right_median) > support_tolerance) return 0.0;
+
+  double range_jump = fabs(curr_range - reference_range);
+  
+  // Normalize jump to [0, 1]
+  double jump_score = 0.0;
+  if (range_jump > range_jump_threshold_)
+  {
+    jump_score = min(1.0, (range_jump - range_jump_threshold_) / range_jump_threshold_);
+  }
+  
+  return jump_score;
+}
+
+double Preprocess::compute_edge_structure_penalty(const PointCloudXYZI &pl, int idx, int neighborhood_size)
+{
+  if (pl.size() < 3) return 0.0;
+
+  idx = max(0, min((int)pl.size() - 1, idx));
+  
+  Eigen::Vector3d pt_curr(pl[idx].x, pl[idx].y, pl[idx].z);
+  
+  // If point is at edge of scan (first or last), less suspicious
+  int start = max(0, idx - neighborhood_size);
+  int end = min((int)pl.size() - 1, idx + neighborhood_size);
+  
+  if (idx == 0 || idx == (int)pl.size() - 1)
+  {
+    return 0.0; // Boundaries are less suspicious for specularity
+  }
+  
+  // Compute local spread: if neighbors are spread out, less likely to be specular
+  if (start == idx || end == idx)
+  {
+    return 0.0;
+  }
+  
+  Eigen::Vector3d prev_pt(pl[start].x, pl[start].y, pl[start].z);
+  Eigen::Vector3d next_pt(pl[end].x, pl[end].y, pl[end].z);
+  
+  // Vector from prev to next
+  Eigen::Vector3d edge_vec = next_pt - prev_pt;
+  // Vector from prev to current
+  Eigen::Vector3d to_curr = pt_curr - prev_pt;
+  
+  // Compute distance from point to edge (perpendicular distance)
+  double edge_length_sq = edge_vec.squaredNorm();
+  if (edge_length_sq < 1e-12) return 0.0;
+  
+  double t = to_curr.dot(edge_vec) / edge_length_sq;
+  t = max(0.0, min(1.0, t)); // Clamp to [0, 1]
+  
+  Eigen::Vector3d closest_on_edge = prev_pt + t * edge_vec;
+  double perpendicular_dist = (pt_curr - closest_on_edge).norm();
+  double edge_len = sqrt(edge_length_sq);
+  
+  // If perpendicular distance is large relative to edge, it's an outlier (not edge-aligned)
+  double spread_ratio = perpendicular_dist / (edge_len + 1e-6);
+  
+  // High spread = low confidence in edge structure = less penalty
+  double penalty = 0.0;
+  if (spread_ratio < nn_spread_threshold_)
+  {
+    penalty = min(1.0, (nn_spread_threshold_ - spread_ratio) / nn_spread_threshold_);
+  }
+  
+  return penalty;
+}

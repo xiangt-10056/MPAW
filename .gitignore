@@ -1,0 +1,12 @@
+build/
+devel/
+install/
+Log/
+PCD/
+*.bag
+*.bag.active
+*.log
+*.pcd
+*.csv
+__pycache__/
+*.pyc
