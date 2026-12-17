@@ -1,0 +1,60 @@
+# ETH ENWIDE OS0-128, sensor-frame PointCloud2. Distances in metres.
+# The LiDAR-to-IMU translation below is inverse(imu_to_sensor_transform)
+# from os_enwide.json. Do not apply the lidar_to_sensor rotation a second time.
+common:
+  lid_topic: /ouster/points
+  imu_topic: /ouster/imu
+  time_sync_en: false
+  skip_scans_without_imu: true
+  time_offset_lidar_to_imu: 0.0
+preprocess:
+  lidar_type: 3
+  scan_line: 128
+  timestamp_unit: 3
+  blind: 1.0
+mapping:
+  extrinsic_est_en: false
+  extrinsic_R: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+  extrinsic_T: [-0.006253, 0.011775, -0.007645]
+  det_range: 80.0
+  fov_degree: 180.0
+  acc_cov: 0.1
+  gyr_cov: 0.1
+  b_acc_cov: 0.0001
+  b_gyr_cov: 0.0001
+baseline_diagnostics: true
+feature_extract_enable: false
+point_filter_num: 4
+max_iteration: 3
+filter_size_surf: 0.3
+filter_size_map: 0.3
+cube_side_length: 1000.0
+mirror_ray:
+  min_depth: 0.065
+  surface_band: 0.06
+  surface_evidence: scan
+  temporal: true
+  weight: 0.3
+native_direction:
+  mode: schur
+  budget: 400
+  schur_minimum_retention: 0.9
+  dense_guard: false
+native_map:
+  mode: 'off'
+specular:
+  enable: false
+  confirm_min_stable: 3
+  min_cluster_size: 8
+  min_plane_points: 8
+reflection_evidence_observe: true
+publish:
+  path_en: false
+  scan_publish_en: false
+  scan_bodyframe_pub_en: false
+  dense_publish_en: false
+pcd_save:
+  pcd_save_en: false
+  interval: -1
+runtime_pos_log_enable: false
+use_sim_time: true

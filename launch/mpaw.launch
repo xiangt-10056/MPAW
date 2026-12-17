@@ -10,6 +10,7 @@
   <group unless="$(arg budget_enabled)">
     <param name="native_direction/mode" type="str" value="off"/>
     <param name="native_direction/schur_minimum_retention" type="double" value="0"/>
+    <param name="native_direction/dense_guard" type="bool" value="false"/>
   </group>
   <param name="mirror_ray/weight" value="$(arg weight)" type="double"/>
   <group if="$(arg selection_diagnostics)">

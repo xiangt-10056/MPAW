@@ -73,7 +73,7 @@ def load_rosbag(path, topic, *, allow_zero_quaternion=False):
 
 def load_trajectory(path, topic, *, allow_zero_quaternion=False):
     path = Path(path)
-    if path.suffix.lower() in {".tum", ".txt"}:
+    if path.suffix.lower() in {".tum", ".txt", ".csv"}:
         return load_tum(path, allow_zero_quaternion=allow_zero_quaternion)
     return load_rosbag(path, topic, allow_zero_quaternion=allow_zero_quaternion)
 

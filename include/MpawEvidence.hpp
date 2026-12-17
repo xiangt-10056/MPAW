@@ -43,19 +43,24 @@ inline double surfaceRisk(double scan_score, double weak_projection, double fres
 // PCL normalizes the normal fields of PointXYZINormal during voxel filtering.
 // A scalar intensity channel preserves the arithmetic mean of the scan score.
 template <typename Point>
-void restoreScanScores(const pcl::PointCloud<Point> &source, pcl::PointCloud<Point> &centroids,
-                       float leaf_size)
+std::vector<float> voxelMeanScores(const pcl::PointCloud<Point> &source,
+                                   const pcl::PointCloud<Point> &centroids,
+                                   float leaf_size, const std::vector<float> *values = nullptr)
 {
+    if (values && values->size() != source.size())
+        throw std::invalid_argument("MPAW source score count mismatch");
     pcl::PointCloud<pcl::PointXYZI>::Ptr scores(new pcl::PointCloud<pcl::PointXYZI>());
     scores->reserve(source.size());
-    for (const auto &point : source)
+    for (std::size_t index = 0; index < source.size(); ++index)
     {
+        const auto &point = source[index];
         if (!pcl::isFinite(point)) continue;
         pcl::PointXYZI sample;
         sample.x = point.x;
         sample.y = point.y;
         sample.z = point.z;
-        sample.intensity = std::isfinite(point.normal_x) ? point.normal_x : 0.0f;
+        const float value = values ? (*values)[index] : point.normal_x;
+        sample.intensity = std::isfinite(value) ? value : 0.0f;
         scores->push_back(sample);
     }
     pcl::VoxelGrid<pcl::PointXYZI> filter;
@@ -65,11 +70,23 @@ void restoreScanScores(const pcl::PointCloud<Point> &source, pcl::PointCloud<Poi
     filter.filter(means);
     if (means.size() != centroids.size())
         throw std::runtime_error("MPAW voxel count mismatch");
+    std::vector<float> result;
+    result.reserve(means.size());
     for (std::size_t i = 0; i < means.size(); ++i)
     {
         if ((centroids[i].getVector3fMap() - means[i].getVector3fMap()).squaredNorm() > 1e-8f)
             throw std::runtime_error("MPAW voxel position mismatch");
-        centroids[i].normal_x = means[i].intensity;
+        result.push_back(means[i].intensity);
     }
+    return result;
+}
+
+template <typename Point>
+void restoreScanScores(const pcl::PointCloud<Point> &source, pcl::PointCloud<Point> &centroids,
+                       float leaf_size)
+{
+    const auto scores = voxelMeanScores(source, centroids, leaf_size);
+    for (std::size_t i = 0; i < scores.size(); ++i)
+        centroids[i].normal_x = scores[i];
 }
 }

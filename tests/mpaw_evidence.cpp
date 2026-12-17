@@ -1,4 +1,5 @@
 #include "MpawEvidence.hpp"
+#include "AngularOcclusion.hpp"
 #include <cassert>
 #include <limits>
 
@@ -47,4 +48,33 @@ int main()
     assert(mpaw::surfaceRisk(0.5, -0.5, 0.5) == 0.1875);
     assert(mpaw::surfaceRisk(1.0, 0.0, 1.0) == 1.0);
     assert(mpaw::surfaceRisk(std::numeric_limits<double>::quiet_NaN(), 0.0, 1.0) == 0.0);
+    const std::vector<float> other = {0.3f, 0.9f, 0.0f, 1.0f};
+    auto means = mpaw::voxelMeanScores(*points, filtered, 0.5f, &other);
+    for (std::size_t i = 0; i < means.size(); ++i)
+        assert(std::abs(means[i] - (filtered[i].x < 0 ? 1.0 : 0.4)) < 1e-6);
+    bool rejected = false;
+    try { mpaw::voxelMeanScores(*points, filtered, 0.5f, &means); }
+    catch (const std::invalid_argument &) { rejected = true; }
+    assert(rejected);
+
+    // A coherent arc straddling the azimuth seam plus a longer return.
+    Cloud arc;
+    for (double angle : {174.5, 177.5, 180.5, 183.5, 180.5})
+    {
+        const double r = arc.size() == 4 ? 6.0 : 3.0;
+        Point q{};
+        q.x = r * std::cos(angle * std::acos(-1.0) / 180.0);
+        q.y = r * std::sin(angle * std::acos(-1.0) / 180.0);
+        q.z = 0.0;
+        arc.push_back(q);
+    }
+    const auto c = mpaw::angularOcclusion(arc, 0.06);
+    assert(c.size() == 5 && c[4] == 1.0f);
+    for (int i = 0; i < 4; ++i) assert(c[i] == 0.0f);
+    std::reverse(arc.begin(), arc.end());
+    const auto reversed = mpaw::angularOcclusion(arc, 0.06);
+    assert(std::equal(c.begin(), c.end(), reversed.rbegin()));
+    arc.resize(2);
+    assert(mpaw::angularOcclusion(arc, 0.06).front() == 0.0f);
+    assert(mpaw::contextualScore(0.8f, 0.f) == 0.4f);
 }

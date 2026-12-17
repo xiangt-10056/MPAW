@@ -27,10 +27,14 @@ def fingerprint(path):
     return digest.hexdigest()
 
 
-def settings(config, variant, out, diagnostics):
+def settings(config, variant, out, diagnostics, surface_evidence=None):
     params = yaml.safe_load(config.read_text())
     if not params["mirror_ray"].get("temporal") or not params.get("reflection_evidence_observe"):
         raise ValueError("An enabled temporal evidence pipeline is required")
+    if surface_evidence not in (None, "scan", "occlusion", "context"):
+        raise ValueError("Unknown temporal surface evidence")
+    if surface_evidence is not None:
+        params["mirror_ray"]["surface_evidence"] = surface_evidence
     params["use_sim_time"] = True
     budget, mirror = CONDITIONS[variant]
     selection = params["native_direction"]
@@ -43,7 +47,7 @@ def settings(config, variant, out, diagnostics):
             raise ValueError("An adaptive Schur budget is required for the budget conditions")
         selection["schur_budget_audit"] = str(out / "budget.csv")
     else:
-        selection.update(mode="off", schur_minimum_retention=0.0)
+        selection.update(mode="off", schur_minimum_retention=0.0, dense_guard=False)
     if not 0 < params["mirror_ray"]["weight"] < 1:
         raise ValueError("Specify the enabled weight in the configuration")
     if not mirror:
@@ -87,7 +91,7 @@ def run(a, condition, input_hash):
     import rosbag
     out = (a.output / condition).resolve()
     out.mkdir(parents=True, exist_ok=False)
-    params = settings(a.config, condition, out, a.diagnostics)
+    params = settings(a.config, condition, out, a.diagnostics, a.surface_evidence)
     topics = [params.get("common/" + key, params.get("common", {}).get(key))
               for key in ("lid_topic", "imu_topic")]
     with rosbag.Bag(str(a.bag)) as source:
@@ -176,6 +180,8 @@ def main():
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--expected", type=int, required=True, help="Expected number of odometry samples")
     p.add_argument("--conditions", nargs="+", choices=CONDITIONS, default=list(CONDITIONS))
+    p.add_argument("--surface-evidence", choices=("scan", "occlusion", "context"),
+                   help="Override the temporal surface evidence for this ablation")
     p.add_argument("--rate", type=float, default=1.0)
     p.add_argument("--clock-tail", type=float, default=0.0)
     p.add_argument("--diagnostics", action="store_true", help="Also run and log comparison selectors")

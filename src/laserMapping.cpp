@@ -69,6 +69,7 @@
 #include "NativeRobustQualitySelection.hpp"
 #include "ScanTrustEvidence.hpp"
 #include "MpawEvidence.hpp"
+#include "AngularOcclusion.hpp"
 
 observation_trust::Config observation_trust_config;
 observation_trust::Frame observation_trust_frame;
@@ -102,6 +103,7 @@ double native_schur_minimum_gain_floor = 0.10;
 double native_schur_maximum_gain_ceiling = 0.40;
 bool native_schur_force_fallback = false;
 double native_schur_minimum_retention = 0.0;
+native_direction::DenseGuard native_dense_guard;
 std::ofstream native_schur_budget_audit;
 bool native_schur_use_full_scan = false;
 
@@ -319,6 +321,7 @@ void baseline_log_cloud(const char *stage, const Cloud &cloud)
              static_cast<unsigned long long>(unordered), static_cast<unsigned long long>(risk));
 }
 bool   point_selected_surf[100000] = {0};
+bool skip_scans_without_imu = false;
 bool   lidar_pushed, flg_first_scan = true, flg_exit = false, flg_EKF_inited;
 bool   scan_pub_en = false, dense_pub_en = false, scan_body_pub_en = false;
 
@@ -337,6 +340,8 @@ bool   specular_pose_opt_enable = false;
 bool   specular_measurement_weight_enable = false;
 bool   reflection_evidence_observe = false;
 bool mpaw_temporal = false;
+std::string mpaw_surface_evidence = "scan";
+double mpaw_jump_scale = 0.06;
 vector<double> mpaw_surface_risk;
 int mpaw_weighted_rows = 0;
 double mpaw_removed_weight = 0.0;
@@ -2087,6 +2092,15 @@ void imu_cbk(const sensor_msgs::Imu::ConstPtr &msg_in)
     sig_buffer.notify_all();
 }
 
+void pop_lidar_packet()
+{
+    lidar_buffer.pop_front();
+    if (!lidar_source_index_buffer.empty()) lidar_source_index_buffer.pop_front();
+    if (!lidar_source_frame_buffer.empty()) lidar_source_frame_buffer.pop_front();
+    time_buffer.pop_front();
+    lidar_pushed = false;
+}
+
 bool sync_packages(MeasureGroup &meas)
 {
     if (lidar_buffer.empty() || imu_buffer.empty()) {
@@ -2104,10 +2118,7 @@ bool sync_packages(MeasureGroup &meas)
         if (endpoint.status == scan_timing::Status::empty)
         {
             ROS_WARN("Empty lidar scan has no timing endpoint; skipping empty scan.");
-            lidar_buffer.pop_front();
-            if (!lidar_source_index_buffer.empty()) lidar_source_index_buffer.pop_front();
-            if (!lidar_source_frame_buffer.empty()) lidar_source_frame_buffer.pop_front();
-            time_buffer.pop_front();
+            pop_lidar_packet();
             return false;
         }
         if (endpoint.status == scan_timing::Status::invalid || !std::isfinite(meas.lidar_beg_time))
@@ -2137,6 +2148,15 @@ bool sync_packages(MeasureGroup &meas)
     /*** push imu data, and pop from imu buffer ***/
     if (imu_buffer.front()->header.stamp.toSec() > lidar_end_time)
     {
+        if (skip_scans_without_imu)
+        {
+            // A complete scan can fall inside an IMU gap. Keep later IMU
+            // samples for the next scan and never fabricate a measurement.
+            ROS_WARN("[SkippedNoImu] begin=%.9f end=%.9f next_imu=%.9f",
+                     meas.lidar_beg_time, lidar_end_time, imu_buffer.front()->header.stamp.toSec());
+            pop_lidar_packet();
+            return false;
+        }
         ROS_ERROR("No IMU sample at or before lidar endpoint; stopping synchronization.");
         ros::shutdown();
         return false;
@@ -2148,11 +2168,7 @@ bool sync_packages(MeasureGroup &meas)
         imu_buffer.pop_front();
     }
 
-    lidar_buffer.pop_front();
-    if (!lidar_source_index_buffer.empty()) lidar_source_index_buffer.pop_front();
-    if (!lidar_source_frame_buffer.empty()) lidar_source_frame_buffer.pop_front();
-    time_buffer.pop_front();
-    lidar_pushed = false;
+    pop_lidar_packet();
     return true;
 }
 
@@ -4411,13 +4427,27 @@ void h_share_model(state_ikfom &s, esekfom::dyn_share_datastruct<double> &ekfom_
     if (first_mpaw_iteration && !confirmed_specular_planes.empty())
     {
         const auto info = native_direction::characterize(ekfom_data.h_x);
+        // Use the same first-iteration associations for all variants. Only
+        // the confidence of surface-band observations changes.
+        std::vector<float> angular;
+        if (mpaw_surface_evidence != "scan" &&
+            std::find(mirror_ray_matches.begin(), mirror_ray_matches.end(), 2) != mirror_ray_matches.end())
+        {
+            const auto values = mpaw::angularOcclusion(*feats_undistort, mpaw_jump_scale);
+            angular = mpaw::voxelMeanScores(*feats_undistort, *feats_down_body,
+                                            filter_size_surf_min, &values);
+        }
         for (int row = 0; row < effct_feat_num; ++row)
         {
             const int index = effective_indices[row];
             if (mirror_ray_matches[index] != 2) continue;
             const double projection = ekfom_data.h_x.block<1, 3>(row, 0).dot(info.weak_direction);
-            mpaw_surface_risk[index] = info.valid ? mpaw::surfaceRisk(
-                feats_down_body->points[index].normal_x, projection, mpaw_surface_risk[index]) : 0.0;
+            const float scan = feats_down_body->points[index].normal_x;
+            const float evidence = mpaw_surface_evidence == "scan" ? scan :
+                (mpaw_surface_evidence == "occlusion" ? angular.at(index) :
+                 mpaw::contextualScore(scan, angular.at(index)));
+            mpaw_surface_risk[index] = info.valid && info.translation_rank == 3 ?
+                mpaw::surfaceRisk(evidence, projection, mpaw_surface_risk[index]) : 0.0;
         }
     }
     int low_weight_count = 0;
@@ -4857,12 +4887,16 @@ void h_share_model(state_ikfom &s, esekfom::dyn_share_datastruct<double> &ekfom_
                 {
                     const auto decision = native_direction::adaptiveBudget(
                         full, fallback ? spatial_info : balanced_information, full_rows,
-                        native_direction_budget, native_schur_minimum_retention);
+                        native_direction_budget, native_schur_minimum_retention, native_dense_guard);
                     native_schur_use_full_scan = decision.use_full;
                     if (native_schur_budget_audit.is_open())
                         native_schur_budget_audit << baseline_frame_index << ',' << std::setprecision(17)
                             << lidar_end_time << ',' << full_rows << ',' << full.translation(0) << ','
-                            << decision.retention << ',' << decision.use_full << ',' << decision.reason << std::endl;
+                            << decision.retention << ',' << decision.use_full << ',' << decision.reason << ','
+                            << (fallback ? spatial_info : balanced_information).translation(0) << ','
+                            << (decision.use_full ? full_rows : static_cast<int>(spatial.size())) << ','
+                            << full.translation_rank << ','
+                            << (fallback ? spatial_info : balanced_information).translation_rank << std::endl;
                 }
                 spatial = fallback ? spatial : normal_balanced;
             }
@@ -5154,6 +5188,13 @@ int main(int argc, char** argv)
     native_schur_maximum_gain_ceiling = schur_maximum_gain_ceiling;
     native_schur_force_fallback = schur_force_fallback;
     nh.param<double>("native_direction/schur_minimum_retention", native_schur_minimum_retention, 0.0);
+    nh.param<bool>("native_direction/dense_guard", native_dense_guard.enabled, false);
+    nh.param<double>("native_direction/dense_min_full_per_row", native_dense_guard.min_full_per_row, 0.08);
+    nh.param<double>("native_direction/dense_min_subset_per_row", native_dense_guard.min_subset_per_row, 0.05);
+    nh.param<double>("native_direction/dense_min_density", native_dense_guard.min_density, 4.0);
+    if (!native_dense_guard.valid() ||
+        (native_dense_guard.enabled && native_schur_minimum_retention <= 0.0))
+        throw std::runtime_error("invalid dense Schur budget guard");
     if (!std::isfinite(native_schur_minimum_retention) || native_schur_minimum_retention < 0.0 ||
         native_schur_minimum_retention > 1.0 ||
         (native_schur_minimum_retention > 0.0 && native_direction_mode != "schur"))
@@ -5164,7 +5205,7 @@ int main(int argc, char** argv)
     {
         native_schur_budget_audit.open(native_schur_budget_audit_path);
         if (!native_schur_budget_audit) throw std::runtime_error("cannot open adaptive Schur budget audit");
-        native_schur_budget_audit << "frame,timestamp,candidates,full_weak_information,retention,use_full,reason\n";
+        native_schur_budget_audit << "frame,timestamp,candidates,full_weak_information,retention,use_full,reason,subset_min_information,initial_rows,full_rank,subset_rank\n";
     }
     std::string native_schur_audit_path;
     nh.param<std::string>("native_direction/schur_audit", native_schur_audit_path, "");
@@ -5282,6 +5323,7 @@ int main(int argc, char** argv)
     nh.param<string>("common/lid_topic",lid_topic,"/livox/lidar");
     nh.param<string>("common/imu_topic", imu_topic,"/livox/imu");
     nh.param<bool>("common/time_sync_en", time_sync_en, false);
+    nh.param<bool>("common/skip_scans_without_imu", skip_scans_without_imu, false);
     nh.param<double>("common/time_offset_lidar_to_imu", time_diff_lidar_to_imu, 0.0);
     nh.param<double>("filter_size_corner",filter_size_corner_min,0.5);
     nh.param<double>("filter_size_surf",filter_size_surf_min,0.5);
@@ -5507,6 +5549,12 @@ int main(int argc, char** argv)
     // Set specular parameters for preprocessor
     nh.param<bool>("reflection_evidence_observe", reflection_evidence_observe, false);
     nh.param<bool>("mirror_ray/temporal", mpaw_temporal, false);
+    nh.param<std::string>("mirror_ray/surface_evidence", mpaw_surface_evidence, "scan");
+    mpaw_jump_scale = preprocess_range_jump_threshold;
+    if (mpaw_surface_evidence != "scan" &&
+        (!mpaw_temporal || !std::isfinite(mpaw_jump_scale) || mpaw_jump_scale <= 0.0 ||
+         (mpaw_surface_evidence != "occlusion" && mpaw_surface_evidence != "context")))
+        throw std::runtime_error("invalid temporal surface evidence setting");
     nh.param<double>("mirror_ray/weight", mirror_ray_weight, 1.0);
     nh.param<double>("mirror_ray/min_depth", mirror_ray_min_depth, 0.15);
     nh.param<double>("mirror_ray/surface_band", mirror_surface_band, 0.0);
