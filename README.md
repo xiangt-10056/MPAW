@@ -26,7 +26,7 @@ source devel/setup.bash
 
 ## 使用的配置
 
-实测配置的预算为 400 行，弱平移方向信息保留率为 0.90，镜面权重下限为 0.30。Mid-360 和两条 Hilti 走廊使用严格的相对信息保护。NTU VIRAL 的四条开发记录共用 [Ouster 配置](config/ntu_viral.yaml)，开启稠密观测条件，要求全量和子集的最小信息同时达标。对照用的 [严格保护配置](config/ntu_viral_strict.yaml) 保留在同一目录。其他设备应依据其标定和话题设置参数。
+实测配置的预算为 400 行，弱平移方向信息保留率为 0.90，镜面权重下限为 0.30。Mid-360 和两条 Hilti 走廊使用严格的相对信息保护。NTU VIRAL 的四条开发记录共用 [Ouster 配置](config/ntu_viral.yaml)，开启稠密观测条件。候选行超过 2,600（预算的 6.5 倍）且全量、子集的最小信息同时达标时才允许使用子集。对照用的 [严格保护配置](config/ntu_viral_strict.yaml) 保留在同一目录。其他设备应依据其标定和话题设置参数。
 
 ## 同一输入的四组回放
 
@@ -104,7 +104,7 @@ BAG="$WS/sbs_02/sbs_02.bag"
 
 ## 论文验证状态
 
-当前可复现的源码、方法说明和实验边界见 [PAPER_READINESS.md](PAPER_READINESS.md)。该文件区分了自录包内参考结果和公开数据的跨场景控制结果，并说明哪些结论仍需带外部真值的镜面走廊数据支持。
+当前可复现的源码、方法说明和实验边界见 [PAPER_READINESS.md](PAPER_READINESS.md)。其中包括初始 4 倍配置在 EEE_02 上的退化、最终 6.5 倍配置的同场地复测，以及 EEE_03 的另一趟飞行结果。该文件区分了自录包内参考结果和公开数据的跨场景控制结果，并说明哪些结论仍需带外部真值的镜面走廊数据支持。机器可读记录见 [EEE_02](results/eee_02_validation.json) 和 [EEE_03](results/eee_03_validation.json)。
 
 ## 来源
 

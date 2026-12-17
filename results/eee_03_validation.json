@@ -1,0 +1,218 @@
+{
+  "sequence": "NTU VIRAL EEE_03",
+  "source": "https://huggingface.co/datasets/Yuan-Shenghai/NTU-VIRAL-DATASET/blob/main/sequences/eee_03.zip",
+  "archive_sha256": "c842b269cbc9c31788b22095d49e49814499769ef22df9a0728c9e7f2a0f8b94",
+  "config_sha256": "82b2a0733f87279076d109c5ea46d493237e452f52eb0b6a647a2daf74845415",
+  "code_revision": "73cb92c813ad45c2b12b5b6f7d40b1358642640f",
+  "frozen_protocol": "2026-12-17. Review triggered by the 4x policy failure on EEE_02. Keep its original result separate, never select parameters using the retest. New decision compares only the four development trajectories EEE_01, NYA_01, SBS_01 and SBS_02. Keep the 400-row budget, .90 retention and eigenvalue floors unchanged. Use the already implemented strict protection, or a density threshold of 6, 6.5 or 6.75. Require no increase in development sequence RMSE vs observe if feasible and a lower macro mean vs stock. If no candidate meets both, rank those with mean lower than stock by worst relative increase against observe, then choose a lower mean to break ties. Report all failures and all candidate results. Freeze configuration and replay new EEE_03 as an independent flight from a known site. Compare on same grids and lever arm as EEE_02. No parameter search on either EEE_02 or EEE_03.",
+  "reference_samples": 2990,
+  "reference_topic": "/leica/pose/relative",
+  "settings": {
+    "position_only": true,
+    "grid": "estimate",
+    "max_interpolation_gap_s": 0.1,
+    "estimate_position_offset": [
+      -0.293656,
+      -0.012288,
+      -0.273095
+    ],
+    "rpe_seconds": [
+      1,
+      5,
+      10
+    ]
+  },
+  "methods": {
+    "observe": {
+      "common_samples": 1502,
+      "common_span_s": 150.59134411800002,
+      "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+      "position_ate_rmse_m": 0.11591805366581692,
+      "position_ate_median_m": 0.10500898280993007,
+      "position_ate_p95_m": 0.18279321122798645,
+      "position_ate_max_m": 0.4633554555147901,
+      "rpe": {},
+      "run": {
+        "condition": "observe",
+        "frames": 1810,
+        "expected_frames": 1810,
+        "topics": [
+          "/os1_cloud_node1/points",
+          "/imu/imu"
+        ],
+        "binary_sha256": "4d202729a98ebc67c414df0408090f2871296b0f0ba74f9e668f581a5f427196",
+        "input_sha256": "1539fdbe89487ffdff543afad9e58971c4334c679d474cbdfc3bd378d31507c8",
+        "config_sha256": "82b2a0733f87279076d109c5ea46d493237e452f52eb0b6a647a2daf74845415",
+        "requested_sha256": "47100f800b3e388fac8862100eb6a1b1f9dc7cc1a94696fcfaccc0e0fd5ccfc1",
+        "output_sha256": "da1d2a613ac5697b52b3343fd5764d2f24a3d6e8fb9d8be37a8c3202db4a5f9f",
+        "rate": 2.0,
+        "clock_tail_s": 12.0,
+        "player_queue": 20000,
+        "selection_diagnostics": false
+      },
+      "trajectory_sha256": "7f9d0e448e40401b9154f86dd907c025fc52930505e9618fd75bddb9e8349823",
+      "weighted_rows": 0,
+      "weighted_frames": 0
+    },
+    "budget": {
+      "common_samples": 1502,
+      "common_span_s": 150.59134411800002,
+      "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+      "position_ate_rmse_m": 0.11470955030303405,
+      "position_ate_median_m": 0.10496027119104151,
+      "position_ate_p95_m": 0.17946848640942387,
+      "position_ate_max_m": 0.39386795130320923,
+      "rpe": {},
+      "run": {
+        "condition": "budget",
+        "frames": 1810,
+        "expected_frames": 1810,
+        "topics": [
+          "/os1_cloud_node1/points",
+          "/imu/imu"
+        ],
+        "binary_sha256": "0bf42991b1e1c12d8765c97a42f864ecb0cdca0ea3e070f0ab0af22332887e10",
+        "input_sha256": "1539fdbe89487ffdff543afad9e58971c4334c679d474cbdfc3bd378d31507c8",
+        "config_sha256": "82b2a0733f87279076d109c5ea46d493237e452f52eb0b6a647a2daf74845415",
+        "requested_sha256": "3bd1dbfb4ebad9beb61f0e94627a73f094f5483a79eb1fbf882a85c5eeff2ad2",
+        "output_sha256": "fba7aacd6bbf182e9c75ee885cad480fa09ec83805e951f872cd0f9376ceba19",
+        "rate": 2.0,
+        "clock_tail_s": 12.0,
+        "player_queue": 20000,
+        "selection_diagnostics": false
+      },
+      "trajectory_sha256": "6f27bc58cb2b1f54da758e3182ced432eeaa4b16b70f5307de7048e0ca41448c",
+      "weighted_rows": 0,
+      "weighted_frames": 0,
+      "budget_decisions": {
+        "low_retention": 1793,
+        "dense_supported": 17
+      }
+    },
+    "mirror": {
+      "common_samples": 1502,
+      "common_span_s": 150.59134411800002,
+      "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+      "position_ate_rmse_m": 0.11518157347059231,
+      "position_ate_median_m": 0.10528907376809288,
+      "position_ate_p95_m": 0.18025334972723087,
+      "position_ate_max_m": 0.43327595672229796,
+      "rpe": {},
+      "run": {
+        "condition": "mirror",
+        "frames": 1810,
+        "expected_frames": 1810,
+        "topics": [
+          "/os1_cloud_node1/points",
+          "/imu/imu"
+        ],
+        "binary_sha256": "4d202729a98ebc67c414df0408090f2871296b0f0ba74f9e668f581a5f427196",
+        "input_sha256": "1539fdbe89487ffdff543afad9e58971c4334c679d474cbdfc3bd378d31507c8",
+        "config_sha256": "82b2a0733f87279076d109c5ea46d493237e452f52eb0b6a647a2daf74845415",
+        "requested_sha256": "8ca4c7ebef220a39512bc32e10244ff7f731c9c5bcfb1bd5d1badfe9bfe5a767",
+        "output_sha256": "6fcf4810c683971dc586d1492a5f5bd5eeb33e0ab339aa82002d78246f40b113",
+        "rate": 2.0,
+        "clock_tail_s": 12.0,
+        "player_queue": 20000,
+        "selection_diagnostics": false
+      },
+      "trajectory_sha256": "28ccbb8e4bc8045f35a727549984a6e575e3787d361ac905b6e6e3560e52b29e",
+      "weighted_rows": 1,
+      "weighted_frames": 1
+    },
+    "mpaw": {
+      "common_samples": 1502,
+      "common_span_s": 150.59134411800002,
+      "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+      "position_ate_rmse_m": 0.11470955030303405,
+      "position_ate_median_m": 0.10496027119104151,
+      "position_ate_p95_m": 0.17946848640942387,
+      "position_ate_max_m": 0.39386795130320923,
+      "rpe": {},
+      "run": {
+        "condition": "mpaw",
+        "frames": 1810,
+        "expected_frames": 1810,
+        "topics": [
+          "/os1_cloud_node1/points",
+          "/imu/imu"
+        ],
+        "binary_sha256": "0bf42991b1e1c12d8765c97a42f864ecb0cdca0ea3e070f0ab0af22332887e10",
+        "input_sha256": "1539fdbe89487ffdff543afad9e58971c4334c679d474cbdfc3bd378d31507c8",
+        "config_sha256": "82b2a0733f87279076d109c5ea46d493237e452f52eb0b6a647a2daf74845415",
+        "requested_sha256": "19b5979ad3b9962430e4f648061d3f2f1e261f7986f40896b9da3a663f2eec23",
+        "output_sha256": "553c11f19804b8bb9134f7080e2246871f6710e9cbb2d1d3944ba79ff0cd0667",
+        "rate": 2.0,
+        "clock_tail_s": 12.0,
+        "player_queue": 20000,
+        "selection_diagnostics": false
+      },
+      "trajectory_sha256": "6f27bc58cb2b1f54da758e3182ced432eeaa4b16b70f5307de7048e0ca41448c",
+      "weighted_rows": 0,
+      "weighted_frames": 0,
+      "budget_decisions": {
+        "low_retention": 1793,
+        "dense_supported": 17
+      }
+    }
+  },
+  "input_sha256": "1539fdbe89487ffdff543afad9e58971c4334c679d474cbdfc3bd378d31507c8",
+  "stock_run": {
+    "condition": "upstream",
+    "frames": 1810,
+    "expected_frames": 1810,
+    "topics": [
+      "/os1_cloud_node1/points",
+      "/imu/imu"
+    ],
+    "binary_sha256": "f8831b70a795ed27e5e562b01780367c136778bdc1424e947b1a92da8cb0d384",
+    "input_sha256": "1539fdbe89487ffdff543afad9e58971c4334c679d474cbdfc3bd378d31507c8",
+    "config_sha256": "82b2a0733f87279076d109c5ea46d493237e452f52eb0b6a647a2daf74845415",
+    "requested_sha256": "82b2a0733f87279076d109c5ea46d493237e452f52eb0b6a647a2daf74845415",
+    "output_sha256": "a4c9e8f1e3ed46df575e802cfa2bb2afdba173f3b44872968e4a1755d71742e8",
+    "rate": 2.0,
+    "clock_tail_s": 12.0,
+    "player_queue": 20000,
+    "selection_diagnostics": false
+  },
+  "stock_comparison": {
+    "identical_output_timestamps": 0,
+    "evaluation": {
+      "position_only": true,
+      "grid": "reference",
+      "max_interpolation_gap_s": 0.2,
+      "estimate_position_offset": [
+        -0.293656,
+        -0.012288,
+        -0.273095
+      ],
+      "rpe_seconds": [
+        1,
+        5,
+        10
+      ]
+    },
+    "upstream": {
+      "common_samples": 2990,
+      "common_span_s": 150.754163027,
+      "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+      "position_ate_rmse_m": 0.11451716415365533,
+      "position_ate_median_m": 0.10440710738977443,
+      "position_ate_p95_m": 0.18083399867277072,
+      "position_ate_max_m": 0.4363947884229465,
+      "rpe": {}
+    },
+    "mpaw": {
+      "common_samples": 2990,
+      "common_span_s": 150.754163027,
+      "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+      "position_ate_rmse_m": 0.11458337556211523,
+      "position_ate_median_m": 0.10434471104107519,
+      "position_ate_p95_m": 0.17938962501109343,
+      "position_ate_max_m": 0.39225534913971777,
+      "rpe": {}
+    },
+    "reduction_vs_upstream_pct": -0.05781789040031349
+  },
+  "reduction_vs_observe_pct": 1.0425497362705038
+}

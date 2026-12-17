@@ -19,10 +19,10 @@
         "common_samples": 6616,
         "common_span_s": 336.364413023,
         "alignment": "SE(3), no scale, Umeyama fit over all common samples",
-        "position_ate_rmse_m": 0.08955126675624912,
-        "position_ate_median_m": 0.06852566748177677,
-        "position_ate_p95_m": 0.14109192789475924,
-        "position_ate_max_m": 0.6423555099487889,
+        "position_ate_rmse_m": 0.08396373167199953,
+        "position_ate_median_m": 0.06749652278823076,
+        "position_ate_p95_m": 0.1346864869964247,
+        "position_ate_max_m": 0.5207758791520315,
         "rpe": {}
       },
       "observe": {
@@ -39,12 +39,12 @@
       "mpaw_output_frames": 3983,
       "identical_output_timestamps": 0,
       "grid": "Leica timestamps within both estimate spans, interpolating both estimates at gap <= 0.2 s",
-      "reduction_vs_upstream_pct": -7.427500247699292,
+      "reduction_vs_upstream_pct": -0.7245808095958317,
       "output_sha256": "7d4d57606b5c02f86b4d038f6327a86d50c7efb90a97b3e643543a26ccc7bb5e",
       "input_sha256": "7ea43946cffdd49c88d993ad3f192a4e90a8f6826eddc2ef1a9d4f5343ca6c17",
       "upstream_binary_sha256": "8347239f8c7e688d0d2fbd47dfb3361afb6d8fae1b999741ad30564e9c209580",
       "upstream_config_sha256": "03da744de5a28eed86ae43c1a275124aa8488f5b88c94781cb0f83b92ef945a1",
-      "mpaw_config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73"
+      "mpaw_config_sha256": "82b2a0733f87279076d109c5ea46d493237e452f52eb0b6a647a2daf74845415"
     },
     "exp07": {
       "upstream": {
@@ -325,10 +325,10 @@
         "common_samples": 7734,
         "common_span_s": 391.81748795600004,
         "alignment": "SE(3), no scale, Umeyama fit over all common samples",
-        "position_ate_rmse_m": 0.07976419094341562,
-        "position_ate_median_m": 0.06516976778898823,
-        "position_ate_p95_m": 0.1386075901176493,
-        "position_ate_max_m": 0.3062234302756149,
+        "position_ate_rmse_m": 0.10943495993821944,
+        "position_ate_median_m": 0.0693599799565622,
+        "position_ate_p95_m": 0.22027311323550242,
+        "position_ate_max_m": 0.44371836798347875,
         "rpe": {}
       },
       "observe": {
@@ -345,12 +345,12 @@
       "mpaw_output_frames": 3946,
       "identical_output_timestamps": 0,
       "grid": "Leica timestamps within both estimate spans, interpolating both estimates at gap <= 0.2 s",
-      "reduction_vs_upstream_pct": 30.9748002452786,
+      "reduction_vs_upstream_pct": 5.2987326701007476,
       "output_sha256": "ad17ecd06c12b3cef603891f9a1724983f83e174efdb0843fca3c6471db1afcd",
       "input_sha256": "8e8655cea434bf78cb037a05bde4726e72a434cd37197e309a97d0c376e10061",
       "upstream_binary_sha256": "0d1213780947b8665b83b8eb963d5450cda1690d25de410715ca453633eaa278",
       "upstream_config_sha256": "03da744de5a28eed86ae43c1a275124aa8488f5b88c94781cb0f83b92ef945a1",
-      "mpaw_config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73"
+      "mpaw_config_sha256": "82b2a0733f87279076d109c5ea46d493237e452f52eb0b6a647a2daf74845415"
     },
     "sbs_01": {
       "upstream": {
@@ -367,10 +367,10 @@
         "common_samples": 5623,
         "common_span_s": 288.86587405200004,
         "alignment": "SE(3), no scale, Umeyama fit over all common samples",
-        "position_ate_rmse_m": 0.08794963116064711,
-        "position_ate_median_m": 0.07942183766594682,
-        "position_ate_p95_m": 0.1406036781197073,
-        "position_ate_max_m": 0.30000052080023654,
+        "position_ate_rmse_m": 0.0873857974795014,
+        "position_ate_median_m": 0.07950462952204024,
+        "position_ate_p95_m": 0.13968396974649452,
+        "position_ate_max_m": 0.23764098354676422,
         "rpe": {}
       },
       "observe": {
@@ -387,12 +387,12 @@
       "mpaw_output_frames": 3537,
       "identical_output_timestamps": 0,
       "grid": "Leica timestamps within both estimate spans, interpolating both estimates at gap <= 0.2 s",
-      "reduction_vs_upstream_pct": -1.0747534418180882,
+      "reduction_vs_upstream_pct": -0.4267763036320371,
       "output_sha256": "b0e581301c3ea312d2fecff723abe442b76cdf35d007e82f0a8041090115f91e",
       "input_sha256": "c526052a3f43e7907264ace4590303db1d21a013d157b4b47cee00c1f9332bc9",
       "upstream_binary_sha256": "8347239f8c7e688d0d2fbd47dfb3361afb6d8fae1b999741ad30564e9c209580",
       "upstream_config_sha256": "03da744de5a28eed86ae43c1a275124aa8488f5b88c94781cb0f83b92ef945a1",
-      "mpaw_config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73"
+      "mpaw_config_sha256": "82b2a0733f87279076d109c5ea46d493237e452f52eb0b6a647a2daf74845415"
     },
     "sbs_02": {
       "upstream": {
@@ -409,10 +409,10 @@
         "common_samples": 6062,
         "common_span_s": 319.86477303500004,
         "alignment": "SE(3), no scale, Umeyama fit over all common samples",
-        "position_ate_rmse_m": 0.07637423890186314,
-        "position_ate_median_m": 0.05790234337606479,
-        "position_ate_p95_m": 0.13999208595312013,
-        "position_ate_max_m": 0.9767024621572798,
+        "position_ate_rmse_m": 0.07835062908943097,
+        "position_ate_median_m": 0.05872640545747251,
+        "position_ate_p95_m": 0.14504276351842155,
+        "position_ate_max_m": 0.977151787091792,
         "rpe": {}
       },
       "observe": {
@@ -429,17 +429,12 @@
       "mpaw_output_frames": 3728,
       "identical_output_timestamps": 0,
       "grid": "Leica timestamps within both estimate spans, interpolating both estimates at gap <= 0.2 s",
-      "reduction_vs_upstream_pct": 1.1524993892794044,
+      "reduction_vs_upstream_pct": -1.4054472833370246,
       "output_sha256": "bad727266b29867a764a6969e4e91b080841ae381308e79523a10dfb5123fc21",
       "input_sha256": "a568a9e5b97c314202d5f7e5001a49875d2d84c9cfa737064eff95973e116326",
       "upstream_binary_sha256": "0d1213780947b8665b83b8eb963d5450cda1690d25de410715ca453633eaa278",
       "upstream_config_sha256": "03da744de5a28eed86ae43c1a275124aa8488f5b88c94781cb0f83b92ef945a1",
-      "mpaw_config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73"
+      "mpaw_config_sha256": "82b2a0733f87279076d109c5ea46d493237e452f52eb0b6a647a2daf74845415"
     }
-  },
-  "mpaw_revision": "1ed3cfce462b8c8a302b1439e9c2876684025140",
-  "ntu_macro_rmse_m": {
-    "upstream": 0.09079923779159253,
-    "mpaw": 0.08340983194054374
   }
 }

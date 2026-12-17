@@ -214,5 +214,282 @@
     },
     "reduction_vs_upstream_pct": -15.122277213558654
   },
-  "reduction_vs_observe_pct": -14.723017695524089
+  "reduction_vs_observe_pct": -14.723017695524089,
+  "role": "Failure of the frozen 4x NTU configuration. The selected 6.5x setting was chosen only from the development flights after this failure. Its EEE_02 retest is not an untouched validation.",
+  "retest": {
+    "code_revision": "b77ab3a74763abf186d2902d951fd78e19b18a7a",
+    "config_sha256": "82b2a0733f87279076d109c5ea46d493237e452f52eb0b6a647a2daf74845415",
+    "methods": {
+      "strict": {
+        "common_samples": 2779,
+        "common_span_s": 280.906676054,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.07713611913816561,
+        "position_ate_median_m": 0.071203372262871,
+        "position_ate_p95_m": 0.12490725930239324,
+        "position_ate_max_m": 0.1850600790484008,
+        "rpe": {},
+        "run": {
+          "condition": "mpaw",
+          "frames": 3206,
+          "expected_frames": 3206,
+          "topics": [
+            "/os1_cloud_node1/points",
+            "/imu/imu"
+          ],
+          "binary_sha256": "4d202729a98ebc67c414df0408090f2871296b0f0ba74f9e668f581a5f427196",
+          "input_sha256": "2b7e4b06b7933b94ee64715fd71364bdc1626c2ef2e7006a8708cf81f4eb51ce",
+          "config_sha256": "03da744de5a28eed86ae43c1a275124aa8488f5b88c94781cb0f83b92ef945a1",
+          "requested_sha256": "65c045cb049a59a8ebbad12199d296f5d55c30e0e6ed22159d2ebc8604ee6804",
+          "output_sha256": "d40a3bae5109f4e4a8ac8dea68324b959ba580db140f4a49b16afdf1bd5879f8",
+          "rate": 2.0,
+          "clock_tail_s": 12.0,
+          "player_queue": 20000,
+          "selection_diagnostics": false
+        },
+        "trajectory_sha256": "6d932ec29eb406ad28c002b8e013a6d3aea033fad678ba2b498b513fe56f8015",
+        "weighted_rows": 0,
+        "weighted_frames": 0,
+        "budget_decisions": {
+          "low_retention": 3206
+        }
+      },
+      "budget": {
+        "common_samples": 2779,
+        "common_span_s": 280.906676054,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.07802296782986774,
+        "position_ate_median_m": 0.07285147968860654,
+        "position_ate_p95_m": 0.1250613995103464,
+        "position_ate_max_m": 0.19806248007426167,
+        "rpe": {},
+        "run": {
+          "condition": "budget",
+          "frames": 3206,
+          "expected_frames": 3206,
+          "topics": [
+            "/os1_cloud_node1/points",
+            "/imu/imu"
+          ],
+          "binary_sha256": "4d202729a98ebc67c414df0408090f2871296b0f0ba74f9e668f581a5f427196",
+          "input_sha256": "2b7e4b06b7933b94ee64715fd71364bdc1626c2ef2e7006a8708cf81f4eb51ce",
+          "config_sha256": "82b2a0733f87279076d109c5ea46d493237e452f52eb0b6a647a2daf74845415",
+          "requested_sha256": "81b154a3496b3652ce4722fdab5f26a0400c099dbf5cd358f3907ac0f5470f49",
+          "output_sha256": "1b5d393520e6175ca979f1a381bc0dea00a5e85a25fe63362a9865982e57388e",
+          "rate": 2.0,
+          "clock_tail_s": 12.0,
+          "player_queue": 20000,
+          "selection_diagnostics": false
+        },
+        "trajectory_sha256": "9243d28fdfebd1019aaf8eb573bce12d116a6031055fd720206fcf1101af3a49",
+        "weighted_rows": 0,
+        "weighted_frames": 0,
+        "budget_decisions": {
+          "low_retention": 3169,
+          "dense_supported": 37
+        }
+      },
+      "mpaw": {
+        "common_samples": 2779,
+        "common_span_s": 280.906676054,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.07802296782986774,
+        "position_ate_median_m": 0.07285147968860654,
+        "position_ate_p95_m": 0.1250613995103464,
+        "position_ate_max_m": 0.19806248007426167,
+        "rpe": {},
+        "run": {
+          "condition": "mpaw",
+          "frames": 3206,
+          "expected_frames": 3206,
+          "topics": [
+            "/os1_cloud_node1/points",
+            "/imu/imu"
+          ],
+          "binary_sha256": "4d202729a98ebc67c414df0408090f2871296b0f0ba74f9e668f581a5f427196",
+          "input_sha256": "2b7e4b06b7933b94ee64715fd71364bdc1626c2ef2e7006a8708cf81f4eb51ce",
+          "config_sha256": "82b2a0733f87279076d109c5ea46d493237e452f52eb0b6a647a2daf74845415",
+          "requested_sha256": "bf1376c4594b546768e81a48185583ce06f1fcf54406625dd4d467961c312bf5",
+          "output_sha256": "d5decf24823f98ac6815d05c674d7f8ca36ced76326efba910b9343d77ffddc8",
+          "rate": 2.0,
+          "clock_tail_s": 12.0,
+          "player_queue": 20000,
+          "selection_diagnostics": false
+        },
+        "trajectory_sha256": "9243d28fdfebd1019aaf8eb573bce12d116a6031055fd720206fcf1101af3a49",
+        "weighted_rows": 0,
+        "weighted_frames": 0,
+        "budget_decisions": {
+          "low_retention": 3169,
+          "dense_supported": 37
+        }
+      }
+    },
+    "reduction_vs_observe_pct": -1.1497190960743309,
+    "stock_comparison": {
+      "identical_output_timestamps": 1,
+      "evaluation": {
+        "position_only": true,
+        "grid": "reference",
+        "max_interpolation_gap_s": 0.2,
+        "estimate_position_offset": [
+          -0.293656,
+          -0.012288,
+          -0.273095
+        ],
+        "rpe_seconds": [
+          1,
+          5,
+          10
+        ]
+      },
+      "upstream": {
+        "common_samples": 5512,
+        "common_span_s": 281.010124207,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.0768343831950359,
+        "position_ate_median_m": 0.0712479037446966,
+        "position_ate_p95_m": 0.12304759856277908,
+        "position_ate_max_m": 0.18426617467265155,
+        "rpe": {}
+      },
+      "mpaw": {
+        "common_samples": 5512,
+        "common_span_s": 281.010124207,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.07778213350942098,
+        "position_ate_median_m": 0.07222158536887424,
+        "position_ate_p95_m": 0.12508376862606518,
+        "position_ate_max_m": 0.1980900154943418,
+        "rpe": {}
+      },
+      "reduction_vs_upstream_pct": -1.2334976542719422
+    }
+  },
+  "final_guard_retest": {
+    "code_revision": "73cb92c813ad45c2b12b5b6f7d40b1358642640f",
+    "binary_sha256": "0bf42991b1e1c12d8765c97a42f864ecb0cdca0ea3e070f0ab0af22332887e10",
+    "config_sha256": "82b2a0733f87279076d109c5ea46d493237e452f52eb0b6a647a2daf74845415",
+    "input_sha256": "2b7e4b06b7933b94ee64715fd71364bdc1626c2ef2e7006a8708cf81f4eb51ce",
+    "reference_samples": 5512,
+    "settings": {
+      "position_only": true,
+      "grid": "estimate",
+      "max_interpolation_gap_s": 0.1,
+      "estimate_position_offset": [
+        -0.293656,
+        -0.012288,
+        -0.273095
+      ],
+      "rpe_seconds": [
+        1,
+        5,
+        10
+      ]
+    },
+    "methods": {
+      "budget": {
+        "common_samples": 2779,
+        "common_span_s": 280.906676054,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.07802296782986774,
+        "position_ate_median_m": 0.07285147968860654,
+        "position_ate_p95_m": 0.1250613995103464,
+        "position_ate_max_m": 0.19806248007426167,
+        "rpe": {},
+        "run": {
+          "condition": "budget",
+          "frames": 3206,
+          "expected_frames": 3206,
+          "topics": [
+            "/os1_cloud_node1/points",
+            "/imu/imu"
+          ],
+          "binary_sha256": "0bf42991b1e1c12d8765c97a42f864ecb0cdca0ea3e070f0ab0af22332887e10",
+          "input_sha256": "2b7e4b06b7933b94ee64715fd71364bdc1626c2ef2e7006a8708cf81f4eb51ce",
+          "config_sha256": "82b2a0733f87279076d109c5ea46d493237e452f52eb0b6a647a2daf74845415",
+          "requested_sha256": "4d231d88cb7bc10d7c75ee1738304afbd641f306d6202fd4bfc5b667e587456b",
+          "output_sha256": "4d0beef82004bbcfb0543b95d9b416db2649c90d926f4d12d228e4e49e30e63d",
+          "rate": 2.0,
+          "clock_tail_s": 12.0,
+          "player_queue": 20000,
+          "selection_diagnostics": false
+        },
+        "trajectory_sha256": "9243d28fdfebd1019aaf8eb573bce12d116a6031055fd720206fcf1101af3a49",
+        "weighted_rows": 0,
+        "weighted_frames": 0,
+        "budget_decisions": {
+          "low_retention": 3169,
+          "dense_supported": 37
+        }
+      },
+      "mpaw": {
+        "common_samples": 2779,
+        "common_span_s": 280.906676054,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.07802296782986774,
+        "position_ate_median_m": 0.07285147968860654,
+        "position_ate_p95_m": 0.1250613995103464,
+        "position_ate_max_m": 0.19806248007426167,
+        "rpe": {},
+        "run": {
+          "condition": "mpaw",
+          "frames": 3206,
+          "expected_frames": 3206,
+          "topics": [
+            "/os1_cloud_node1/points",
+            "/imu/imu"
+          ],
+          "binary_sha256": "0bf42991b1e1c12d8765c97a42f864ecb0cdca0ea3e070f0ab0af22332887e10",
+          "input_sha256": "2b7e4b06b7933b94ee64715fd71364bdc1626c2ef2e7006a8708cf81f4eb51ce",
+          "config_sha256": "82b2a0733f87279076d109c5ea46d493237e452f52eb0b6a647a2daf74845415",
+          "requested_sha256": "4b8d4728bf7dd109f9f4332b1fdd5911443e2fed6b36b088878c62aefb069b98",
+          "output_sha256": "55016aa5b7b73787e774773ca9fc53ec560456179431066adc80f27303b5dec2",
+          "rate": 2.0,
+          "clock_tail_s": 12.0,
+          "player_queue": 20000,
+          "selection_diagnostics": false
+        },
+        "trajectory_sha256": "9243d28fdfebd1019aaf8eb573bce12d116a6031055fd720206fcf1101af3a49",
+        "weighted_rows": 0,
+        "weighted_frames": 0,
+        "budget_decisions": {
+          "low_retention": 3169,
+          "dense_supported": 37
+        }
+      },
+      "observe": {
+        "common_samples": 2779,
+        "common_span_s": 280.906676054,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.07713611913816561,
+        "position_ate_median_m": 0.071203372262871,
+        "position_ate_p95_m": 0.12490725930239324,
+        "position_ate_max_m": 0.1850600790484008,
+        "rpe": {},
+        "run": {
+          "condition": "observe",
+          "frames": 3206,
+          "expected_frames": 3206,
+          "topics": [
+            "/os1_cloud_node1/points",
+            "/imu/imu"
+          ],
+          "binary_sha256": "0bf42991b1e1c12d8765c97a42f864ecb0cdca0ea3e070f0ab0af22332887e10",
+          "input_sha256": "2b7e4b06b7933b94ee64715fd71364bdc1626c2ef2e7006a8708cf81f4eb51ce",
+          "config_sha256": "82b2a0733f87279076d109c5ea46d493237e452f52eb0b6a647a2daf74845415",
+          "requested_sha256": "e0f98f9af4aee820ec03c0615fcc51758524f7ca20b6e6fc81b0d6610b18d274",
+          "output_sha256": "5864c5a6ab732be5d8abd06f5b2281f09173b756305d4047f45ff42ec3e06337",
+          "rate": 2.0,
+          "clock_tail_s": 12.0,
+          "player_queue": 20000,
+          "selection_diagnostics": false
+        },
+        "trajectory_sha256": "6d932ec29eb406ad28c002b8e013a6d3aea033fad678ba2b498b513fe56f8015",
+        "weighted_rows": 0,
+        "weighted_frames": 0
+      }
+    },
+    "reduction_vs_observe_pct": -1.1497190960743309
+  }
 }

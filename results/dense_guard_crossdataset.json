@@ -1,5 +1,5 @@
 {
-  "purpose": "Density sensitivity on the estimate grid. Simultaneous guard thresholds 4 x budget, 0.08 per full row and 0.05 per subset row. Final config enables relaxation only for NTU VIRAL. All other profiles keep the strict guard.",
+  "purpose": "NTU uses density >6.5x, full and selected minimum information per row >=0.08 and >=0.05. The separate non-NTU development comparison used >4x. The final non-NTU profiles disable relaxation.",
   "sequences": {
     "flight": {
       "frames": 853,
@@ -26,39 +26,49 @@
       "frames": 3983,
       "common_samples": 3327,
       "guard_off_rmse_m": 0.08310377164905422,
-      "guard_on_rmse_m": 0.08949572253173459,
+      "guard_on_rmse_m": 0.08409807442737206,
       "identical_poses": false,
       "guard_on_repeat_identical": true,
-      "guard_on_repeat_rmse_m": 0.08949572253173459,
+      "guard_on_repeat_rmse_m": 0.08409807442737206,
+      "comparison_source": "independent same-parameter replay",
+      "density4_rmse_m": 0.08949572253173459,
+      "density6_75_rmse_m": 0.08435652413653974,
       "density6_rmse_m": 0.08688709873819886
     },
     "nya_01": {
       "frames": 3946,
       "common_samples": 3890,
       "guard_off_rmse_m": 0.11882564988266196,
-      "guard_on_rmse_m": 0.08015938966174704,
+      "guard_on_rmse_m": 0.10978412905647596,
       "identical_poses": false,
       "guard_on_repeat_identical": true,
-      "guard_on_repeat_rmse_m": 0.08015938966174704,
+      "guard_on_repeat_rmse_m": 0.10978412905647596,
+      "comparison_source": "independent same-parameter replay",
+      "density4_rmse_m": 0.08015938966174704,
+      "density6_75_rmse_m": 0.11602865652312877,
       "density6_rmse_m": 0.0936369545828506
     },
     "sbs_01": {
       "frames": 3537,
       "common_samples": 2812,
       "guard_off_rmse_m": 0.08846354225005204,
-      "guard_on_rmse_m": 0.08902787650451092,
-      "identical_poses": false,
+      "guard_on_rmse_m": 0.08846354225005204,
+      "identical_poses": true,
       "guard_on_repeat_identical": true,
-      "guard_on_repeat_rmse_m": 0.08902787650451092
+      "guard_on_repeat_rmse_m": 0.08846354225005204,
+      "comparison_source": "cross-check against stricter or inactive relaxation. All counts below 2400.",
+      "density4_rmse_m": 0.08902787650451092
     },
     "sbs_02": {
       "frames": 3728,
       "common_samples": 3052,
       "guard_off_rmse_m": 0.07689377074425226,
-      "guard_on_rmse_m": 0.07475540243795026,
-      "identical_poses": false,
+      "guard_on_rmse_m": 0.07689377074425226,
+      "identical_poses": true,
       "guard_on_repeat_identical": true,
-      "guard_on_repeat_rmse_m": 0.07475540243795026,
+      "guard_on_repeat_rmse_m": 0.07689377074425226,
+      "comparison_source": "cross-check against stricter or inactive relaxation. All counts below 2400.",
+      "density4_rmse_m": 0.07475540243795026,
       "density6_rmse_m": 0.07689377074425226
     }
   }
