@@ -1,0 +1,218 @@
+{
+  "sequence": "NTU VIRAL EEE_02",
+  "source": "https://huggingface.co/datasets/Yuan-Shenghai/NTU-VIRAL-DATASET/blob/main/sequences/eee_02.zip",
+  "archive_sha256": "198a5f404519d11a663865ba4d4ba07a817e44048b13354f3a0c41c29a8083cb",
+  "config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73",
+  "code_revision": "1ed3cfce462b8c8a302b1439e9c2876684025140",
+  "frozen_protocol": "EEE_02. One additional flight at the EEE car park, selected because EEE_01 has the largest relative regression on the four development sequences. No retuning on this flight. Report separately even if error increases. Same lidar/imu input for observe, full and stock upstream. Stock and full compared on all common Leica stamps where gaps in either estimate are <=0.2s, separately aligned SE3 without scale. Observe vs full on exactly identical estimate timestamps with Leica brackets <=0.1s. IMU-prism lever arm (-0.293656,-0.012288,-0.273095) m. Report counts, RMSE and p95. Do not merge into development results.",
+  "reference_samples": 5512,
+  "reference_topic": "/leica/pose/relative",
+  "settings": {
+    "position_only": true,
+    "grid": "estimate",
+    "max_interpolation_gap_s": 0.1,
+    "estimate_position_offset": [
+      -0.293656,
+      -0.012288,
+      -0.273095
+    ],
+    "rpe_seconds": [
+      1,
+      5,
+      10
+    ]
+  },
+  "methods": {
+    "observe": {
+      "common_samples": 2779,
+      "common_span_s": 280.906676054,
+      "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+      "position_ate_rmse_m": 0.07713611913816561,
+      "position_ate_median_m": 0.071203372262871,
+      "position_ate_p95_m": 0.12490725930239324,
+      "position_ate_max_m": 0.1850600790484008,
+      "rpe": {},
+      "run": {
+        "condition": "observe",
+        "frames": 3206,
+        "expected_frames": 3206,
+        "topics": [
+          "/os1_cloud_node1/points",
+          "/imu/imu"
+        ],
+        "binary_sha256": "4d202729a98ebc67c414df0408090f2871296b0f0ba74f9e668f581a5f427196",
+        "input_sha256": "2b7e4b06b7933b94ee64715fd71364bdc1626c2ef2e7006a8708cf81f4eb51ce",
+        "config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73",
+        "requested_sha256": "39dc51f8b58ffeb7858b497c4e2b3868a1974f215666034990096344e0ccf413",
+        "output_sha256": "eb0fd37f9959fc4b794f618ff18e41aaee754227743cf523d7076850c8564b59",
+        "rate": 2.0,
+        "clock_tail_s": 12.0,
+        "player_queue": 20000,
+        "selection_diagnostics": false
+      },
+      "trajectory_sha256": "6d932ec29eb406ad28c002b8e013a6d3aea033fad678ba2b498b513fe56f8015",
+      "weighted_rows": 0,
+      "weighted_frames": 0
+    },
+    "budget": {
+      "common_samples": 2779,
+      "common_span_s": 280.906676054,
+      "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+      "position_ate_rmse_m": 0.08849288360851827,
+      "position_ate_median_m": 0.07430825078763036,
+      "position_ate_p95_m": 0.16588358003687567,
+      "position_ate_max_m": 0.1964832829873393,
+      "rpe": {},
+      "run": {
+        "condition": "budget",
+        "frames": 3206,
+        "expected_frames": 3206,
+        "topics": [
+          "/os1_cloud_node1/points",
+          "/imu/imu"
+        ],
+        "binary_sha256": "4d202729a98ebc67c414df0408090f2871296b0f0ba74f9e668f581a5f427196",
+        "input_sha256": "2b7e4b06b7933b94ee64715fd71364bdc1626c2ef2e7006a8708cf81f4eb51ce",
+        "config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73",
+        "requested_sha256": "360ac7f3d917de12356433eb6defdb549be60b11420b6b6782bc0881a9c3d8bb",
+        "output_sha256": "0ff16ee312d22f378b2946e0bdbf70582225e3627439ea0a74e29335d37eef9d",
+        "rate": 2.0,
+        "clock_tail_s": 12.0,
+        "player_queue": 20000,
+        "selection_diagnostics": false
+      },
+      "trajectory_sha256": "f46aabf1ded1b811a4cb5cb065af303a72f1110780fe68720db630788b19a27a",
+      "weighted_rows": 0,
+      "weighted_frames": 0,
+      "budget_decisions": {
+        "low_retention": 194,
+        "dense_supported": 3012
+      }
+    },
+    "mirror": {
+      "common_samples": 2779,
+      "common_span_s": 280.906676054,
+      "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+      "position_ate_rmse_m": 0.07713611913816561,
+      "position_ate_median_m": 0.071203372262871,
+      "position_ate_p95_m": 0.12490725930239324,
+      "position_ate_max_m": 0.1850600790484008,
+      "rpe": {},
+      "run": {
+        "condition": "mirror",
+        "frames": 3206,
+        "expected_frames": 3206,
+        "topics": [
+          "/os1_cloud_node1/points",
+          "/imu/imu"
+        ],
+        "binary_sha256": "4d202729a98ebc67c414df0408090f2871296b0f0ba74f9e668f581a5f427196",
+        "input_sha256": "2b7e4b06b7933b94ee64715fd71364bdc1626c2ef2e7006a8708cf81f4eb51ce",
+        "config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73",
+        "requested_sha256": "3506f2dc4ed4d4173ec72a1c5b3b9debf999778f40b299101eec739c40bc482a",
+        "output_sha256": "1984fca5dd4077f9156a4f0f9ebaefd52633a0af4c5727a70800e35f6a00da19",
+        "rate": 2.0,
+        "clock_tail_s": 12.0,
+        "player_queue": 20000,
+        "selection_diagnostics": false
+      },
+      "trajectory_sha256": "6d932ec29eb406ad28c002b8e013a6d3aea033fad678ba2b498b513fe56f8015",
+      "weighted_rows": 0,
+      "weighted_frames": 0
+    },
+    "mpaw": {
+      "common_samples": 2779,
+      "common_span_s": 280.906676054,
+      "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+      "position_ate_rmse_m": 0.08849288360851827,
+      "position_ate_median_m": 0.07430825078763036,
+      "position_ate_p95_m": 0.16588358003687567,
+      "position_ate_max_m": 0.1964832829873393,
+      "rpe": {},
+      "run": {
+        "condition": "mpaw",
+        "frames": 3206,
+        "expected_frames": 3206,
+        "topics": [
+          "/os1_cloud_node1/points",
+          "/imu/imu"
+        ],
+        "binary_sha256": "4d202729a98ebc67c414df0408090f2871296b0f0ba74f9e668f581a5f427196",
+        "input_sha256": "2b7e4b06b7933b94ee64715fd71364bdc1626c2ef2e7006a8708cf81f4eb51ce",
+        "config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73",
+        "requested_sha256": "a2a1b974bdf20d7be47b76d0336c9f020627a18608ac28f63d670bd8e03c7f70",
+        "output_sha256": "f443518022c3fe4e103cb038eb0b093fa944d9136b359a870358c23e52843188",
+        "rate": 2.0,
+        "clock_tail_s": 12.0,
+        "player_queue": 20000,
+        "selection_diagnostics": false
+      },
+      "trajectory_sha256": "f46aabf1ded1b811a4cb5cb065af303a72f1110780fe68720db630788b19a27a",
+      "weighted_rows": 0,
+      "weighted_frames": 0,
+      "budget_decisions": {
+        "low_retention": 194,
+        "dense_supported": 3012
+      }
+    }
+  },
+  "input_sha256": "2b7e4b06b7933b94ee64715fd71364bdc1626c2ef2e7006a8708cf81f4eb51ce",
+  "stock_run": {
+    "condition": "upstream",
+    "frames": 3206,
+    "expected_frames": 3206,
+    "topics": [
+      "/os1_cloud_node1/points",
+      "/imu/imu"
+    ],
+    "binary_sha256": "8347239f8c7e688d0d2fbd47dfb3361afb6d8fae1b999741ad30564e9c209580",
+    "input_sha256": "2b7e4b06b7933b94ee64715fd71364bdc1626c2ef2e7006a8708cf81f4eb51ce",
+    "config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73",
+    "requested_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73",
+    "output_sha256": "24e381cfc85415375aacff3b5243da1afcee5e92dd035d08215b73dd4ca98a66",
+    "rate": 2.0,
+    "clock_tail_s": 12.0,
+    "player_queue": 20000,
+    "selection_diagnostics": false
+  },
+  "stock_comparison": {
+    "identical_output_timestamps": 1,
+    "evaluation": {
+      "position_only": true,
+      "grid": "reference",
+      "max_interpolation_gap_s": 0.2,
+      "estimate_position_offset": [
+        -0.293656,
+        -0.012288,
+        -0.273095
+      ],
+      "rpe_seconds": [
+        1,
+        5,
+        10
+      ]
+    },
+    "upstream": {
+      "common_samples": 5512,
+      "common_span_s": 281.010124207,
+      "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+      "position_ate_rmse_m": 0.0768343831950359,
+      "position_ate_median_m": 0.0712479037446966,
+      "position_ate_p95_m": 0.12304759856277908,
+      "position_ate_max_m": 0.18426617467265155,
+      "rpe": {}
+    },
+    "mpaw": {
+      "common_samples": 5512,
+      "common_span_s": 281.010124207,
+      "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+      "position_ate_rmse_m": 0.08845349161711714,
+      "position_ate_median_m": 0.07399960170099065,
+      "position_ate_p95_m": 0.16561157355378775,
+      "position_ate_max_m": 0.2001482732276626,
+      "rpe": {}
+    },
+    "reduction_vs_upstream_pct": -15.122277213558654
+  },
+  "reduction_vs_observe_pct": -14.723017695524089
+}
