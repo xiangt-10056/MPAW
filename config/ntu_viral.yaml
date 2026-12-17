@@ -48,6 +48,7 @@ mirror_ray:
 native_direction:
   budget: 400
   dense_guard: true
+  dense_min_density: 6.5
   mode: schur
   schur_minimum_retention: 0.9
 native_map:
