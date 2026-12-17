@@ -1,0 +1,445 @@
+{
+  "source": "https://github.com/hku-mars/FAST_LIO",
+  "revision": "7cc4175de6f8ba2edf34bab02a42195b141027e9",
+  "ikd_tree_revision": "e2e3f4e9d3b95a9e66b1ba83dc98d4a05ed8a3c4",
+  "protocol": "One unmodified upstream run per stream. Same input hash, sensor settings, playback speed, tail and alignment as paired_validation.json. For mid360 and Hilti, restrict to exactly shared output timestamps. NTU output times differ, so use common Leica times and a 0.2 s interpolation limit on both estimates. For NTU, the upstream YAML predates activation of dense_guard, which is an MPAW-only key ignored by upstream. Stock tree rebuild scheduling differs. No claim of significance.",
+  "sequences": {
+    "eee_01": {
+      "upstream": {
+        "common_samples": 6616,
+        "common_span_s": 336.364413023,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.08335972311537332,
+        "position_ate_median_m": 0.06583142583185783,
+        "position_ate_p95_m": 0.13298093877410683,
+        "position_ate_max_m": 0.5721285679428793,
+        "rpe": {}
+      },
+      "mpaw": {
+        "common_samples": 6616,
+        "common_span_s": 336.364413023,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.08955126675624912,
+        "position_ate_median_m": 0.06852566748177677,
+        "position_ate_p95_m": 0.14109192789475924,
+        "position_ate_max_m": 0.6423555099487889,
+        "rpe": {}
+      },
+      "observe": {
+        "common_samples": 6616,
+        "common_span_s": 336.364413023,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.08400758904486097,
+        "position_ate_median_m": 0.06678633292060844,
+        "position_ate_p95_m": 0.1327460794524509,
+        "position_ate_max_m": 0.5845130949982477,
+        "rpe": {}
+      },
+      "upstream_output_frames": 3983,
+      "mpaw_output_frames": 3983,
+      "identical_output_timestamps": 0,
+      "grid": "Leica timestamps within both estimate spans, interpolating both estimates at gap <= 0.2 s",
+      "reduction_vs_upstream_pct": -7.427500247699292,
+      "output_sha256": "7d4d57606b5c02f86b4d038f6327a86d50c7efb90a97b3e643543a26ccc7bb5e",
+      "input_sha256": "7ea43946cffdd49c88d993ad3f192a4e90a8f6826eddc2ef1a9d4f5343ca6c17",
+      "upstream_binary_sha256": "8347239f8c7e688d0d2fbd47dfb3361afb6d8fae1b999741ad30564e9c209580",
+      "upstream_config_sha256": "03da744de5a28eed86ae43c1a275124aa8488f5b88c94781cb0f83b92ef945a1",
+      "mpaw_config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73"
+    },
+    "exp07": {
+      "upstream": {
+        "common_samples": 6,
+        "common_span_s": 128.7799554,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.0743130345058851,
+        "position_ate_median_m": 0.07171492290543768,
+        "position_ate_p95_m": 0.09742124189168773,
+        "position_ate_max_m": 0.10111695057989717,
+        "rpe": {}
+      },
+      "mpaw": {
+        "common_samples": 6,
+        "common_span_s": 128.7799554,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.06918701463567996,
+        "position_ate_median_m": 0.0703628496015595,
+        "position_ate_p95_m": 0.08999468414438033,
+        "position_ate_max_m": 0.09088147657274728,
+        "rpe": {}
+      },
+      "observe": {
+        "common_samples": 6,
+        "common_span_s": 128.7799554,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.07548213053485515,
+        "position_ate_median_m": 0.07559892305771326,
+        "position_ate_p95_m": 0.09663486609953473,
+        "position_ate_max_m": 0.10185450550226334,
+        "rpe": {}
+      },
+      "upstream_output_frames": 1319,
+      "mpaw_output_frames": 1319,
+      "identical_output_timestamps": 1319,
+      "grid": "exact estimate intersection",
+      "reduction_vs_upstream_pct": 6.897874517288338,
+      "output_sha256": "15d2452fb038f1b2a95a2a656a8375f9273b54a536b2bcd466e1f6d324de562b",
+      "input_sha256": "02d813fc1b2c9ad030efd73344e80c3373d51863a6dd23e1f79b34592653f521",
+      "upstream_binary_sha256": "8347239f8c7e688d0d2fbd47dfb3361afb6d8fae1b999741ad30564e9c209580",
+      "upstream_config_sha256": "a246eef1a1ac41be0211c5be20f9d8829703fcac307a2da521cf3195ec3fc347",
+      "mpaw_config_sha256": "a246eef1a1ac41be0211c5be20f9d8829703fcac307a2da521cf3195ec3fc347"
+    },
+    "exp18": {
+      "upstream": {
+        "common_samples": 752,
+        "common_span_s": 86.302956343,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.20378098898130642,
+        "position_ate_median_m": 0.1804980544972705,
+        "position_ate_p95_m": 0.4023522405132406,
+        "position_ate_max_m": 0.4477257801278999,
+        "rpe": {
+          "1.0": {
+            "pairs": 660,
+            "translation_rmse_m": 0.042739457075146675,
+            "translation_median_m": 0.022530021865550913,
+            "translation_p95_m": 0.09207113604909282,
+            "rotation_rmse_deg": 1.3317058182301609
+          },
+          "5.0": {
+            "pairs": 610,
+            "translation_rmse_m": 0.12425261498212109,
+            "translation_median_m": 0.05522252250914357,
+            "translation_p95_m": 0.29268248661896173,
+            "rotation_rmse_deg": 2.1802164755648037
+          },
+          "10.0": {
+            "pairs": 547,
+            "translation_rmse_m": 0.17217799299815167,
+            "translation_median_m": 0.08093086244463313,
+            "translation_p95_m": 0.33385079561353,
+            "rotation_rmse_deg": 2.7815128167502197
+          }
+        },
+        "orientation_ate_rmse_deg": 2.8974235303071834
+      },
+      "mpaw": {
+        "common_samples": 752,
+        "common_span_s": 86.302956343,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.14061376379468685,
+        "position_ate_median_m": 0.10594722446660312,
+        "position_ate_p95_m": 0.29291822605549434,
+        "position_ate_max_m": 0.3244406708167298,
+        "rpe": {
+          "1.0": {
+            "pairs": 660,
+            "translation_rmse_m": 0.03915214047453228,
+            "translation_median_m": 0.02163471039672216,
+            "translation_p95_m": 0.08292387781494188,
+            "rotation_rmse_deg": 1.25926492697115
+          },
+          "5.0": {
+            "pairs": 610,
+            "translation_rmse_m": 0.1180538847539935,
+            "translation_median_m": 0.04747957806162232,
+            "translation_p95_m": 0.28737035364622965,
+            "rotation_rmse_deg": 2.041341676994477
+          },
+          "10.0": {
+            "pairs": 547,
+            "translation_rmse_m": 0.15861385324232163,
+            "translation_median_m": 0.0891503801678295,
+            "translation_p95_m": 0.29253820131531644,
+            "rotation_rmse_deg": 2.5109056481722685
+          }
+        },
+        "orientation_ate_rmse_deg": 2.3617633628658212
+      },
+      "observe": {
+        "common_samples": 752,
+        "common_span_s": 86.302956343,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.1573130858182855,
+        "position_ate_median_m": 0.12274689174524725,
+        "position_ate_p95_m": 0.3292150624701916,
+        "position_ate_max_m": 0.37495881170089185,
+        "rpe": {
+          "1.0": {
+            "pairs": 660,
+            "translation_rmse_m": 0.04168232239094414,
+            "translation_median_m": 0.022234383372111928,
+            "translation_p95_m": 0.08374255190006047,
+            "rotation_rmse_deg": 1.303154718047413
+          },
+          "5.0": {
+            "pairs": 610,
+            "translation_rmse_m": 0.12346227015819625,
+            "translation_median_m": 0.05673429644201047,
+            "translation_p95_m": 0.29268258393855967,
+            "rotation_rmse_deg": 2.333451598793285
+          },
+          "10.0": {
+            "pairs": 547,
+            "translation_rmse_m": 0.1654683763997417,
+            "translation_median_m": 0.09217377213140955,
+            "translation_p95_m": 0.3461018358356486,
+            "rotation_rmse_deg": 2.9155970180146897
+          }
+        },
+        "orientation_ate_rmse_deg": 2.6283045202331006
+      },
+      "upstream_output_frames": 1091,
+      "mpaw_output_frames": 1091,
+      "identical_output_timestamps": 1077,
+      "grid": "exact estimate intersection",
+      "reduction_vs_upstream_pct": 30.99760458637,
+      "output_sha256": "06b189ea9d9e8ba12c8150fc8b522f1d0d656d23116ae70888594c1bfc32f5b6",
+      "input_sha256": "3b66f77ddc6b055e3f931a4a5ec4404919be820192beb1bb7761a42bab76ecff",
+      "upstream_binary_sha256": "8347239f8c7e688d0d2fbd47dfb3361afb6d8fae1b999741ad30564e9c209580",
+      "upstream_config_sha256": "a69f14867b3d54377fb745a0cd9fa2b8b60de15e59c5e0edd292d7f6a2b10b77",
+      "mpaw_config_sha256": "a69f14867b3d54377fb745a0cd9fa2b8b60de15e59c5e0edd292d7f6a2b10b77"
+    },
+    "flight": {
+      "upstream": {
+        "common_samples": 847,
+        "common_span_s": 85.20147419,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.041438798534611014,
+        "position_ate_median_m": 0.03454329928938308,
+        "position_ate_p95_m": 0.0725225805507451,
+        "position_ate_max_m": 0.09939039674394004,
+        "rpe": {
+          "1.0": {
+            "pairs": 829,
+            "translation_rmse_m": 0.019369138823040886,
+            "translation_median_m": 0.01368582491799891,
+            "translation_p95_m": 0.038996185332287825,
+            "rotation_rmse_deg": 0.4442310036438713
+          },
+          "5.0": {
+            "pairs": 789,
+            "translation_rmse_m": 0.03875595138902871,
+            "translation_median_m": 0.031137621265515145,
+            "translation_p95_m": 0.06962965972543808,
+            "rotation_rmse_deg": 0.7077278211142196
+          },
+          "10.0": {
+            "pairs": 740,
+            "translation_rmse_m": 0.06417146647862014,
+            "translation_median_m": 0.04949039786872274,
+            "translation_p95_m": 0.10339006706107234,
+            "rotation_rmse_deg": 0.8234600119368563
+          }
+        },
+        "orientation_ate_rmse_deg": 0.7130524171187754
+      },
+      "mpaw": {
+        "common_samples": 847,
+        "common_span_s": 85.20147419,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.03537343016236825,
+        "position_ate_median_m": 0.03302339597512974,
+        "position_ate_p95_m": 0.05255124731564449,
+        "position_ate_max_m": 0.08225965841954927,
+        "rpe": {
+          "1.0": {
+            "pairs": 829,
+            "translation_rmse_m": 0.016185355345257647,
+            "translation_median_m": 0.01171851464087966,
+            "translation_p95_m": 0.03195526732914293,
+            "rotation_rmse_deg": 0.3458294713489964
+          },
+          "5.0": {
+            "pairs": 789,
+            "translation_rmse_m": 0.030094846577275725,
+            "translation_median_m": 0.024430047902922084,
+            "translation_p95_m": 0.052814231314768936,
+            "rotation_rmse_deg": 0.5329157162522928
+          },
+          "10.0": {
+            "pairs": 740,
+            "translation_rmse_m": 0.0495994934956527,
+            "translation_median_m": 0.03679726648172735,
+            "translation_p95_m": 0.08681382758902502,
+            "rotation_rmse_deg": 0.6587730602440177
+          }
+        },
+        "orientation_ate_rmse_deg": 0.6499045502233536
+      },
+      "observe": {
+        "common_samples": 847,
+        "common_span_s": 85.20147419,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.0408012313309431,
+        "position_ate_median_m": 0.03298189269842254,
+        "position_ate_p95_m": 0.0726948472526254,
+        "position_ate_max_m": 0.10292386523538606,
+        "rpe": {
+          "1.0": {
+            "pairs": 829,
+            "translation_rmse_m": 0.019158306425984033,
+            "translation_median_m": 0.012841972824455263,
+            "translation_p95_m": 0.03953950290085723,
+            "rotation_rmse_deg": 0.3931832110326061
+          },
+          "5.0": {
+            "pairs": 789,
+            "translation_rmse_m": 0.036650747412210194,
+            "translation_median_m": 0.02967402013609092,
+            "translation_p95_m": 0.06586273140933499,
+            "rotation_rmse_deg": 0.6356701506990315
+          },
+          "10.0": {
+            "pairs": 740,
+            "translation_rmse_m": 0.05983663555015248,
+            "translation_median_m": 0.045303869974976985,
+            "translation_p95_m": 0.09647372325813586,
+            "rotation_rmse_deg": 0.7778294860872051
+          }
+        },
+        "orientation_ate_rmse_deg": 0.7180526323099303
+      },
+      "upstream_output_frames": 853,
+      "mpaw_output_frames": 853,
+      "identical_output_timestamps": 847,
+      "grid": "exact estimate intersection",
+      "reduction_vs_upstream_pct": 14.636931056716751,
+      "output_sha256": "c4527fc2833528d7c68b38bf990cd4c05794388cdedffcc2a4197fcc3d854bbb",
+      "input_sha256": "c78aa3657235ba0e89b821613afe9e477407e63742f269fe29c8e1d366eb2513",
+      "upstream_binary_sha256": "8347239f8c7e688d0d2fbd47dfb3361afb6d8fae1b999741ad30564e9c209580",
+      "upstream_config_sha256": "3753591e251400370c6d5f6796bf139dbaee865f106147bc8ebb8d5ba1ec22d7",
+      "mpaw_config_sha256": "3753591e251400370c6d5f6796bf139dbaee865f106147bc8ebb8d5ba1ec22d7"
+    },
+    "nya_01": {
+      "upstream": {
+        "common_samples": 7734,
+        "common_span_s": 391.81748795600004,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.11555807332228642,
+        "position_ate_median_m": 0.07250546850107611,
+        "position_ate_p95_m": 0.22797839701136807,
+        "position_ate_max_m": 0.47496395679439585,
+        "rpe": {}
+      },
+      "mpaw": {
+        "common_samples": 7734,
+        "common_span_s": 391.81748795600004,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.07976419094341562,
+        "position_ate_median_m": 0.06516976778898823,
+        "position_ate_p95_m": 0.1386075901176493,
+        "position_ate_max_m": 0.3062234302756149,
+        "rpe": {}
+      },
+      "observe": {
+        "common_samples": 7734,
+        "common_span_s": 391.81748795600004,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.11855184658779505,
+        "position_ate_median_m": 0.07323629953237826,
+        "position_ate_p95_m": 0.2267605463676764,
+        "position_ate_max_m": 0.5520385761332287,
+        "rpe": {}
+      },
+      "upstream_output_frames": 3946,
+      "mpaw_output_frames": 3946,
+      "identical_output_timestamps": 0,
+      "grid": "Leica timestamps within both estimate spans, interpolating both estimates at gap <= 0.2 s",
+      "reduction_vs_upstream_pct": 30.9748002452786,
+      "output_sha256": "ad17ecd06c12b3cef603891f9a1724983f83e174efdb0843fca3c6471db1afcd",
+      "input_sha256": "8e8655cea434bf78cb037a05bde4726e72a434cd37197e309a97d0c376e10061",
+      "upstream_binary_sha256": "0d1213780947b8665b83b8eb963d5450cda1690d25de410715ca453633eaa278",
+      "upstream_config_sha256": "03da744de5a28eed86ae43c1a275124aa8488f5b88c94781cb0f83b92ef945a1",
+      "mpaw_config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73"
+    },
+    "sbs_01": {
+      "upstream": {
+        "common_samples": 5623,
+        "common_span_s": 288.86587405200004,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.08701444046685088,
+        "position_ate_median_m": 0.0787961885183078,
+        "position_ate_p95_m": 0.13907758678136756,
+        "position_ate_max_m": 0.23605230702843297,
+        "rpe": {}
+      },
+      "mpaw": {
+        "common_samples": 5623,
+        "common_span_s": 288.86587405200004,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.08794963116064711,
+        "position_ate_median_m": 0.07942183766594682,
+        "position_ate_p95_m": 0.1406036781197073,
+        "position_ate_max_m": 0.30000052080023654,
+        "rpe": {}
+      },
+      "observe": {
+        "common_samples": 5623,
+        "common_span_s": 288.86587405200004,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.0873857974795014,
+        "position_ate_median_m": 0.07950462952204024,
+        "position_ate_p95_m": 0.13968396974649452,
+        "position_ate_max_m": 0.23764098354676422,
+        "rpe": {}
+      },
+      "upstream_output_frames": 3538,
+      "mpaw_output_frames": 3537,
+      "identical_output_timestamps": 0,
+      "grid": "Leica timestamps within both estimate spans, interpolating both estimates at gap <= 0.2 s",
+      "reduction_vs_upstream_pct": -1.0747534418180882,
+      "output_sha256": "b0e581301c3ea312d2fecff723abe442b76cdf35d007e82f0a8041090115f91e",
+      "input_sha256": "c526052a3f43e7907264ace4590303db1d21a013d157b4b47cee00c1f9332bc9",
+      "upstream_binary_sha256": "8347239f8c7e688d0d2fbd47dfb3361afb6d8fae1b999741ad30564e9c209580",
+      "upstream_config_sha256": "03da744de5a28eed86ae43c1a275124aa8488f5b88c94781cb0f83b92ef945a1",
+      "mpaw_config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73"
+    },
+    "sbs_02": {
+      "upstream": {
+        "common_samples": 6062,
+        "common_span_s": 319.86477303500004,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.07726471426185955,
+        "position_ate_median_m": 0.05769175775661647,
+        "position_ate_p95_m": 0.14271756609437347,
+        "position_ate_max_m": 0.9765894315831555,
+        "rpe": {}
+      },
+      "mpaw": {
+        "common_samples": 6062,
+        "common_span_s": 319.86477303500004,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.07637423890186314,
+        "position_ate_median_m": 0.05790234337606479,
+        "position_ate_p95_m": 0.13999208595312013,
+        "position_ate_max_m": 0.9767024621572798,
+        "rpe": {}
+      },
+      "observe": {
+        "common_samples": 6062,
+        "common_span_s": 319.86477303500004,
+        "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+        "position_ate_rmse_m": 0.07835062908943097,
+        "position_ate_median_m": 0.05872640545747251,
+        "position_ate_p95_m": 0.14504276351842155,
+        "position_ate_max_m": 0.977151787091792,
+        "rpe": {}
+      },
+      "upstream_output_frames": 3729,
+      "mpaw_output_frames": 3728,
+      "identical_output_timestamps": 0,
+      "grid": "Leica timestamps within both estimate spans, interpolating both estimates at gap <= 0.2 s",
+      "reduction_vs_upstream_pct": 1.1524993892794044,
+      "output_sha256": "bad727266b29867a764a6969e4e91b080841ae381308e79523a10dfb5123fc21",
+      "input_sha256": "a568a9e5b97c314202d5f7e5001a49875d2d84c9cfa737064eff95973e116326",
+      "upstream_binary_sha256": "0d1213780947b8665b83b8eb963d5450cda1690d25de410715ca453633eaa278",
+      "upstream_config_sha256": "03da744de5a28eed86ae43c1a275124aa8488f5b88c94781cb0f83b92ef945a1",
+      "mpaw_config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73"
+    }
+  },
+  "mpaw_revision": "1ed3cfce462b8c8a302b1439e9c2876684025140",
+  "ntu_macro_rmse_m": {
+    "upstream": 0.09079923779159253,
+    "mpaw": 0.08340983194054374
+  }
+}

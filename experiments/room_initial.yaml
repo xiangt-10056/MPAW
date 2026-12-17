@@ -1,0 +1,65 @@
+baseline_diagnostics: true
+common:
+  imu_topic: /mavros/imu/data_raw
+  lid_topic: /flight/mid360_points
+  time_offset_lidar_to_imu: 0.0
+  time_sync_en: false
+filter_size_map: 0.5
+filter_size_surf: 0.5
+mapping:
+  acc_cov: 0.1
+  b_acc_cov: 0.0001
+  b_gyr_cov: 0.0001
+  det_range: 30.0
+  extrinsic_R:
+  - 1.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  extrinsic_T:
+  - 0.0
+  - 0.0
+  - 0.0
+  extrinsic_est_en: false
+  fov_degree: 360
+  gyr_cov: 0.1
+max_iteration: 3
+mirror_ray:
+  min_depth: 0.065
+  surface_band: 0.06
+  surface_evidence: scan
+  temporal: true
+  weight: 0.3
+native_direction:
+  budget: 400
+  dense_guard: false
+  mode: schur
+  schur_minimum_retention: 0.9
+native_map:
+  mode: 'off'
+pcd_save:
+  interval: -1
+  pcd_save_en: false
+point_filter_num: 1
+preprocess:
+  blind: 0.5
+  lidar_type: 3
+  scan_line: 16
+  timestamp_unit: 3
+publish:
+  dense_publish_en: false
+  path_en: false
+  scan_bodyframe_pub_en: false
+  scan_publish_en: false
+reflection_evidence_observe: true
+runtime_pos_log_enable: false
+specular:
+  confirm_min_stable: 3
+  enable: false
+  min_cluster_size: 8
+  min_plane_points: 8

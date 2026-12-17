@@ -1,0 +1,27 @@
+{
+  "source": "3DRef raw raycast",
+  "sequence": "seq1",
+  "sensor": "livox",
+  "scans": 3732,
+  "first": "1689496219.652560.ply",
+  "last": "1689496594.934118.ply",
+  "manifest_sha256": "0d7833f24fc2e2e3e75e57f161d5d49af14265bf6c93b1a843dd5a2a4d53d62b",
+  "binary_sha256": "d1271bda986e4f094d163fbcf214dc0f7455784f10f4c01c15e4014a675f642d",
+  "expected_rings": 6,
+  "counts": {
+    "input_points": 91865754,
+    "ring_equals_intensity": 91865754,
+    "ring_outside_sensor": 51250729,
+    "return_number_zero": 5669
+  },
+  "raw_class_counts": [
+    1891416,
+    47984100,
+    4341446,
+    1580197,
+    2227046,
+    26842439,
+    6999110
+  ],
+  "scope": "Sensor field audit only. Do not infer Livox lines from intensity or return."
+}

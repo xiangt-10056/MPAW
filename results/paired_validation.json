@@ -1,0 +1,2037 @@
+{
+  "schema_version": 2,
+  "date": "2026-12-17",
+  "algorithm": "MPAW",
+  "binary_sha256": "4d202729a98ebc67c414df0408090f2871296b0f0ba74f9e668f581a5f427196",
+  "source_sha256": {
+    "src/laserMapping.cpp": "41246bf843ff137b855f180e1239d392389ce7483b10b6a86713ad5ea1b6ec08",
+    "src/preprocess.cpp": "f00ac1dafe63757df2a627dab029fe33edb5dab1f7d5785d31cddbd9b4ce64c7",
+    "include/AdaptiveSchurBudget.hpp": "658c849b0f283567bd48fd210c4fac20bf2f22bf93995d27440e54220769dd8e",
+    "include/MpawEvidence.hpp": "ced66d5fd99cda537ed782363e0234b3273fea018a69c9e87bae873b2ba92b5a",
+    "include/AngularOcclusion.hpp": "4d9f40c3e2a3487a080b3cd6a5f60ff305c86a418b923f07057321352fc41ab1",
+    "include/OusterRing.hpp": "dc26038d17ecd98e3a6d5a6c5a1251160a2a3a447122d9fa3dacbb85cce5dc5f",
+    "tools/evaluate_trajectory.py": "cc41ee6e2d5a62fa0d6f01c57fa187de0c189b44687a642133cdbb9b1addbec5",
+    "tools/replay_ablation.py": "4659398457f0e3420e20add6044a0f97211c5784545b59d8de4b192b3e3826bc"
+  },
+  "protocol": "Each condition uses identical lidar and IMU input and estimate timestamps within each sequence. Observe keeps detection, disables the budget and uses weight 1. Budget and mirror enable only their respective component. Positive reduction means lower error. No pooled estimate across reference sources.",
+  "configuration": {
+    "budget": 400,
+    "weak_direction_retention": 0.9,
+    "dense_guard": "NTU VIRAL only. 4 x budget, min eigenvalue per row 0.08 (full) and 0.05 (subset).",
+    "surface_evidence": "scan",
+    "weight": 0.3
+  },
+  "verification": {
+    "ctest_passed": 7,
+    "python_unit_tests_passed": 16,
+    "python_tests_overlap_ctest": true
+  },
+  "sequences": {
+    "flight": {
+      "reference": "Recorded onboard /Odometry, consistency only",
+      "reference_samples": 857,
+      "config": "config/mpaw.yaml",
+      "evaluation": {
+        "position_only": false,
+        "grid": "estimate",
+        "max_interpolation_gap_s": 0.2,
+        "estimate_position_offset": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpe_seconds": [
+          1,
+          5,
+          10
+        ]
+      },
+      "methods": {
+        "observe": {
+          "common_samples": 853,
+          "common_span_s": 85.20147419,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.04100507512636299,
+          "position_ate_median_m": 0.03302500773646728,
+          "position_ate_p95_m": 0.07288685529441975,
+          "position_ate_max_m": 0.10265099974418336,
+          "rpe": {
+            "1.0": {
+              "pairs": 843,
+              "translation_rmse_m": 0.019103661982181566,
+              "translation_median_m": 0.012837724073393229,
+              "translation_p95_m": 0.039353775197170524,
+              "rotation_rmse_deg": 0.39432968628237675
+            },
+            "5.0": {
+              "pairs": 802,
+              "translation_rmse_m": 0.0368825362302993,
+              "translation_median_m": 0.02971610871635872,
+              "translation_p95_m": 0.06780339782757155,
+              "rotation_rmse_deg": 0.638939875151482
+            },
+            "10.0": {
+              "pairs": 752,
+              "translation_rmse_m": 0.06044192409019736,
+              "translation_median_m": 0.04567965422661415,
+              "translation_p95_m": 0.09822508771376366,
+              "rotation_rmse_deg": 0.7777579521225498
+            }
+          },
+          "orientation_ate_rmse_deg": 0.7212515149970257,
+          "base_config_sha256": "3753591e251400370c6d5f6796bf139dbaee865f106147bc8ebb8d5ba1ec22d7",
+          "trajectory_sha256": "72f47cb9450761298f081aa0280b10c066d52e80ea7e30b67187b1dffebb64e4",
+          "output_bag_sha256": "1700cb559aeefb294a5db02b2bb951674a166647fc897c56dddb7e9491263989",
+          "audit": {
+            "plane_frames": 8,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 30,
+            "frozen_ray_matches": 0
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 850,
+            "median": 4.113894999999999,
+            "p95": 16.322981499999987
+          }
+        },
+        "budget": {
+          "common_samples": 853,
+          "common_span_s": 85.20147419,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.037852779352404886,
+          "position_ate_median_m": 0.03624591767412565,
+          "position_ate_p95_m": 0.0532299718380851,
+          "position_ate_max_m": 0.08262107961411158,
+          "rpe": {
+            "1.0": {
+              "pairs": 843,
+              "translation_rmse_m": 0.016482103723461566,
+              "translation_median_m": 0.012185794966689074,
+              "translation_p95_m": 0.03065171258790475,
+              "rotation_rmse_deg": 0.34386682484385994
+            },
+            "5.0": {
+              "pairs": 802,
+              "translation_rmse_m": 0.03068538784038448,
+              "translation_median_m": 0.023453568803462405,
+              "translation_p95_m": 0.055420473678328454,
+              "rotation_rmse_deg": 0.5393052088027906
+            },
+            "10.0": {
+              "pairs": 752,
+              "translation_rmse_m": 0.05050220020506042,
+              "translation_median_m": 0.03993773292897969,
+              "translation_p95_m": 0.08976556359128483,
+              "rotation_rmse_deg": 0.6738384452730446
+            }
+          },
+          "orientation_ate_rmse_deg": 0.6808234173387178,
+          "base_config_sha256": "3753591e251400370c6d5f6796bf139dbaee865f106147bc8ebb8d5ba1ec22d7",
+          "trajectory_sha256": "4fc8506e805c7cbd1512a1a853a2b81e0dca8d5369482b55f82511e4c7a2a852",
+          "output_bag_sha256": "8bf49d495d6f6bd395511cb6ac56b49480871f94d11f12d91c2293125694ec4b",
+          "audit": {
+            "plane_frames": 8,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 30,
+            "frozen_ray_matches": 0
+          },
+          "budget_decisions": {
+            "low_retention": 114,
+            "retained": 165,
+            "within_fixed_budget": 574
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 853,
+            "median": 3.735405,
+            "p95": 15.059664799999998
+          }
+        },
+        "mirror": {
+          "common_samples": 853,
+          "common_span_s": 85.20147419,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.037002470037757716,
+          "position_ate_median_m": 0.03171205204040852,
+          "position_ate_p95_m": 0.06724136585257709,
+          "position_ate_max_m": 0.08124997359028682,
+          "rpe": {
+            "1.0": {
+              "pairs": 843,
+              "translation_rmse_m": 0.016917961703598126,
+              "translation_median_m": 0.012324076091916984,
+              "translation_p95_m": 0.031566447695981284,
+              "rotation_rmse_deg": 0.353309758137777
+            },
+            "5.0": {
+              "pairs": 802,
+              "translation_rmse_m": 0.03154821889930644,
+              "translation_median_m": 0.024421360734700515,
+              "translation_p95_m": 0.05681762003331447,
+              "rotation_rmse_deg": 0.5476644458559476
+            },
+            "10.0": {
+              "pairs": 752,
+              "translation_rmse_m": 0.051737457973605044,
+              "translation_median_m": 0.03822226546981815,
+              "translation_p95_m": 0.09140678236344069,
+              "rotation_rmse_deg": 0.6909888648690489
+            }
+          },
+          "orientation_ate_rmse_deg": 0.6901679278678142,
+          "base_config_sha256": "3753591e251400370c6d5f6796bf139dbaee865f106147bc8ebb8d5ba1ec22d7",
+          "trajectory_sha256": "eeb14bb160175c983f83f1d2347d0155cc8defca956d9f2f144de306bcb8f9dc",
+          "output_bag_sha256": "711bb3f7b5604c340b0131a2afe29e44629074d9f209730ed2f8fdbb577c75b7",
+          "audit": {
+            "plane_frames": 8,
+            "weighted_frames": 8,
+            "weighted_rows": 30,
+            "frozen_surface_matches": 30,
+            "frozen_ray_matches": 0
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 853,
+            "median": 3.147396,
+            "p95": 10.1511
+          }
+        },
+        "mpaw": {
+          "common_samples": 853,
+          "common_span_s": 85.20147419,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.03532144431222328,
+          "position_ate_median_m": 0.03291092619055011,
+          "position_ate_p95_m": 0.05246049873974801,
+          "position_ate_max_m": 0.08223626291990578,
+          "rpe": {
+            "1.0": {
+              "pairs": 843,
+              "translation_rmse_m": 0.016141172651897556,
+              "translation_median_m": 0.011710536010088483,
+              "translation_p95_m": 0.031931311822100995,
+              "rotation_rmse_deg": 0.34115067670763843
+            },
+            "5.0": {
+              "pairs": 802,
+              "translation_rmse_m": 0.029963381025220233,
+              "translation_median_m": 0.024256349256006515,
+              "translation_p95_m": 0.052759363994389095,
+              "rotation_rmse_deg": 0.5291052590273188
+            },
+            "10.0": {
+              "pairs": 752,
+              "translation_rmse_m": 0.049461060459432604,
+              "translation_median_m": 0.03659743436319747,
+              "translation_p95_m": 0.08711054470171094,
+              "rotation_rmse_deg": 0.6558430129798802
+            }
+          },
+          "orientation_ate_rmse_deg": 0.6514005558560446,
+          "base_config_sha256": "3753591e251400370c6d5f6796bf139dbaee865f106147bc8ebb8d5ba1ec22d7",
+          "trajectory_sha256": "e4c5b95a7ce5baab73bbc291d60e69549383b2eff1af0f09165d17b39fb97b16",
+          "output_bag_sha256": "c68b76f11fec8a43e5fe93469f07dfd8838d1036a3684a153603754f0fcc3cdf",
+          "audit": {
+            "plane_frames": 8,
+            "weighted_frames": 8,
+            "weighted_rows": 31,
+            "frozen_surface_matches": 31,
+            "frozen_ray_matches": 0
+          },
+          "budget_decisions": {
+            "low_retention": 115,
+            "retained": 167,
+            "within_fixed_budget": 571
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 849,
+            "median": 3.864086,
+            "p95": 17.389519799999967
+          }
+        }
+      },
+      "config_sha256": "3753591e251400370c6d5f6796bf139dbaee865f106147bc8ebb8d5ba1ec22d7",
+      "dense_guard": false,
+      "input_sha256": "c78aa3657235ba0e89b821613afe9e477407e63742f269fe29c8e1d366eb2513",
+      "frames": 853,
+      "topics": [
+        "/flight/mid360_points",
+        "/mavros/imu/data_raw"
+      ],
+      "rate": 2.0,
+      "clock_tail_s": 10.0,
+      "player_queue": 20000,
+      "rpe_1s_intersecting_first_to_last_weighted_frame": {
+        "pairs": 18,
+        "rmse_m": {
+          "observe": 0.012278377810686844,
+          "budget": 0.011998533657516838,
+          "mirror": 0.012650692702253368,
+          "mpaw": 0.012681249359109888
+        }
+      },
+      "reduction_vs_observe_pct": 13.86079844171676,
+      "reduction_vs_budget_pct": 6.687316185200498
+    },
+    "exp07": {
+      "reference": "Six sparse surveyed positions",
+      "reference_samples": 6,
+      "config": "config/hilti_exp07.yaml",
+      "evaluation": {
+        "position_only": true,
+        "grid": "reference",
+        "max_interpolation_gap_s": 0.2,
+        "estimate_position_offset": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpe_seconds": [
+          1,
+          5,
+          10
+        ]
+      },
+      "methods": {
+        "observe": {
+          "common_samples": 6,
+          "common_span_s": 128.7799554,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.07548213053485515,
+          "position_ate_median_m": 0.07559892305771326,
+          "position_ate_p95_m": 0.09663486609953473,
+          "position_ate_max_m": 0.10185450550226334,
+          "rpe": {},
+          "base_config_sha256": "a246eef1a1ac41be0211c5be20f9d8829703fcac307a2da521cf3195ec3fc347",
+          "trajectory_sha256": "14c291cae5c0cc2d90e48cb07a33f147cf76899044afcc41d501a229a24721d6",
+          "output_bag_sha256": "e0cc7ace9f32924c489c0d3dfa5fe4c5845cbd9ba54170c785ca0a8afc6900cf",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 1318,
+            "median": 3.397539,
+            "p95": 11.554749399999999
+          }
+        },
+        "budget": {
+          "common_samples": 6,
+          "common_span_s": 128.7799554,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.06918701463567996,
+          "position_ate_median_m": 0.0703628496015595,
+          "position_ate_p95_m": 0.08999468414438033,
+          "position_ate_max_m": 0.09088147657274728,
+          "rpe": {},
+          "base_config_sha256": "a246eef1a1ac41be0211c5be20f9d8829703fcac307a2da521cf3195ec3fc347",
+          "trajectory_sha256": "c6a0f59db635960131c7abeba44b17aff6e45a347ebe7ad9410c87edfff83b60",
+          "output_bag_sha256": "303fcc3f2060696bc753f67cc209f2bf3bc3f5d0c7776a1408ca675d8a2b2e9c",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "budget_decisions": {
+            "low_retention": 129,
+            "retained": 240,
+            "within_fixed_budget": 950
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 1318,
+            "median": 3.454431,
+            "p95": 10.990552249999999
+          }
+        },
+        "mirror": {
+          "common_samples": 6,
+          "common_span_s": 128.7799554,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.07548213053485515,
+          "position_ate_median_m": 0.07559892305771326,
+          "position_ate_p95_m": 0.09663486609953473,
+          "position_ate_max_m": 0.10185450550226334,
+          "rpe": {},
+          "base_config_sha256": "a246eef1a1ac41be0211c5be20f9d8829703fcac307a2da521cf3195ec3fc347",
+          "trajectory_sha256": "14c291cae5c0cc2d90e48cb07a33f147cf76899044afcc41d501a229a24721d6",
+          "output_bag_sha256": "5dc15c00a5283251564474383eae4bb9d6427f12d36fe8a7866cb3e2719c8ab8",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 1316,
+            "median": 3.7160005,
+            "p95": 15.1197065
+          }
+        },
+        "mpaw": {
+          "common_samples": 6,
+          "common_span_s": 128.7799554,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.06918701463567996,
+          "position_ate_median_m": 0.0703628496015595,
+          "position_ate_p95_m": 0.08999468414438033,
+          "position_ate_max_m": 0.09088147657274728,
+          "rpe": {},
+          "base_config_sha256": "a246eef1a1ac41be0211c5be20f9d8829703fcac307a2da521cf3195ec3fc347",
+          "trajectory_sha256": "c6a0f59db635960131c7abeba44b17aff6e45a347ebe7ad9410c87edfff83b60",
+          "output_bag_sha256": "630815c9abc8599d8635bd2bbde4b0ef2c63a113260dd965901f0d67888ec8f5",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "budget_decisions": {
+            "low_retention": 129,
+            "retained": 240,
+            "within_fixed_budget": 950
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 1316,
+            "median": 3.9556554999999998,
+            "p95": 15.63147725
+          }
+        }
+      },
+      "config_sha256": "a246eef1a1ac41be0211c5be20f9d8829703fcac307a2da521cf3195ec3fc347",
+      "dense_guard": false,
+      "input_sha256": "02d813fc1b2c9ad030efd73344e80c3373d51863a6dd23e1f79b34592653f521",
+      "frames": 1319,
+      "topics": [
+        "/exp07/points",
+        "/alphasense/imu"
+      ],
+      "rate": 1.5,
+      "clock_tail_s": 10.0,
+      "player_queue": 20000,
+      "reduction_vs_observe_pct": 8.339875748828153,
+      "reduction_vs_budget_pct": 0.0
+    },
+    "exp18": {
+      "reference": "Provided IMU pose reference, development trajectory",
+      "reference_samples": 789,
+      "config": "config/hilti_exp18.yaml",
+      "evaluation": {
+        "position_only": false,
+        "grid": "estimate",
+        "max_interpolation_gap_s": 0.11,
+        "estimate_position_offset": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpe_seconds": [
+          1,
+          5,
+          10
+        ]
+      },
+      "methods": {
+        "observe": {
+          "common_samples": 756,
+          "common_span_s": 86.302956343,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.1570688454369107,
+          "position_ate_median_m": 0.122684159534163,
+          "position_ate_p95_m": 0.3291135143326416,
+          "position_ate_max_m": 0.37498844046136137,
+          "rpe": {
+            "1.0": {
+              "pairs": 668,
+              "translation_rmse_m": 0.04150563049861817,
+              "translation_median_m": 0.0221411043427044,
+              "translation_p95_m": 0.08339082236122723,
+              "rotation_rmse_deg": 1.2968742596968816
+            },
+            "5.0": {
+              "pairs": 618,
+              "translation_rmse_m": 0.12347898112903265,
+              "translation_median_m": 0.05673429644201047,
+              "translation_p95_m": 0.2873961795767747,
+              "rotation_rmse_deg": 2.340461823836831
+            },
+            "10.0": {
+              "pairs": 551,
+              "translation_rmse_m": 0.16501240760363867,
+              "translation_median_m": 0.09175165698397403,
+              "translation_p95_m": 0.34592403904776414,
+              "rotation_rmse_deg": 2.9179254425901995
+            }
+          },
+          "orientation_ate_rmse_deg": 2.627059220173467,
+          "base_config_sha256": "a69f14867b3d54377fb745a0cd9fa2b8b60de15e59c5e0edd292d7f6a2b10b77",
+          "trajectory_sha256": "8c5328ada5ae77c5f45a86fbb33f4840da7c7ba8c242a6ec8ff67a5c7e54b4a0",
+          "output_bag_sha256": "541cf42846b462bf8fde3fa48dcf9e0a95a740f2fdaf0106568fd644a054bf3a",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "sensitivity_gap_0.20_s": {
+            "common_samples": 778,
+            "position_ate_rmse_m": 0.15616021353937057
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 1087,
+            "median": 4.426263,
+            "p95": 19.308180500000002
+          }
+        },
+        "budget": {
+          "common_samples": 756,
+          "common_span_s": 86.302956343,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.14028059369912266,
+          "position_ate_median_m": 0.10589000665476075,
+          "position_ate_p95_m": 0.29275400450111216,
+          "position_ate_max_m": 0.32428912776982627,
+          "rpe": {
+            "1.0": {
+              "pairs": 668,
+              "translation_rmse_m": 0.03907771976063606,
+              "translation_median_m": 0.02175034590592006,
+              "translation_p95_m": 0.08279010454155507,
+              "rotation_rmse_deg": 1.2562849641840226
+            },
+            "5.0": {
+              "pairs": 618,
+              "translation_rmse_m": 0.11896543468388268,
+              "translation_median_m": 0.04862250313261404,
+              "translation_p95_m": 0.28661561109073475,
+              "rotation_rmse_deg": 2.038041119525636
+            },
+            "10.0": {
+              "pairs": 551,
+              "translation_rmse_m": 0.15814061373908686,
+              "translation_median_m": 0.08502762792133209,
+              "translation_p95_m": 0.2923771830520435,
+              "rotation_rmse_deg": 2.5074391973758425
+            }
+          },
+          "orientation_ate_rmse_deg": 2.3585094348841387,
+          "base_config_sha256": "a69f14867b3d54377fb745a0cd9fa2b8b60de15e59c5e0edd292d7f6a2b10b77",
+          "trajectory_sha256": "56d9ba410c20021d98fb39b4a042b266987d227ec4d5c1373333606a2aa8d05f",
+          "output_bag_sha256": "5b631f09676b5b42f81a948f49a428796e13701edf5d1cca3ddfcba18f516667",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "budget_decisions": {
+            "within_fixed_budget": 532,
+            "retained": 53,
+            "low_retention": 506
+          },
+          "sensitivity_gap_0.20_s": {
+            "common_samples": 778,
+            "position_ate_rmse_m": 0.13998222608599464
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 1091,
+            "median": 5.774279,
+            "p95": 30.444722499999997
+          }
+        },
+        "mirror": {
+          "common_samples": 756,
+          "common_span_s": 86.302956343,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.1570688454369107,
+          "position_ate_median_m": 0.122684159534163,
+          "position_ate_p95_m": 0.3291135143326416,
+          "position_ate_max_m": 0.37498844046136137,
+          "rpe": {
+            "1.0": {
+              "pairs": 668,
+              "translation_rmse_m": 0.04150563049861817,
+              "translation_median_m": 0.0221411043427044,
+              "translation_p95_m": 0.08339082236122723,
+              "rotation_rmse_deg": 1.2968742596968816
+            },
+            "5.0": {
+              "pairs": 618,
+              "translation_rmse_m": 0.12347898112903265,
+              "translation_median_m": 0.05673429644201047,
+              "translation_p95_m": 0.2873961795767747,
+              "rotation_rmse_deg": 2.340461823836831
+            },
+            "10.0": {
+              "pairs": 551,
+              "translation_rmse_m": 0.16501240760363867,
+              "translation_median_m": 0.09175165698397403,
+              "translation_p95_m": 0.34592403904776414,
+              "rotation_rmse_deg": 2.9179254425901995
+            }
+          },
+          "orientation_ate_rmse_deg": 2.627059220173467,
+          "base_config_sha256": "a69f14867b3d54377fb745a0cd9fa2b8b60de15e59c5e0edd292d7f6a2b10b77",
+          "trajectory_sha256": "8c5328ada5ae77c5f45a86fbb33f4840da7c7ba8c242a6ec8ff67a5c7e54b4a0",
+          "output_bag_sha256": "b9be15c277337482879d515425c28aa76e648ca29f02dd2b23b06c6ac202516d",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "sensitivity_gap_0.20_s": {
+            "common_samples": 778,
+            "position_ate_rmse_m": 0.15616021353937057
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 1087,
+            "median": 4.205622,
+            "p95": 19.037158900000005
+          }
+        },
+        "mpaw": {
+          "common_samples": 756,
+          "common_span_s": 86.302956343,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.14028059369912266,
+          "position_ate_median_m": 0.10589000665476075,
+          "position_ate_p95_m": 0.29275400450111216,
+          "position_ate_max_m": 0.32428912776982627,
+          "rpe": {
+            "1.0": {
+              "pairs": 668,
+              "translation_rmse_m": 0.03907771976063606,
+              "translation_median_m": 0.02175034590592006,
+              "translation_p95_m": 0.08279010454155507,
+              "rotation_rmse_deg": 1.2562849641840226
+            },
+            "5.0": {
+              "pairs": 618,
+              "translation_rmse_m": 0.11896543468388268,
+              "translation_median_m": 0.04862250313261404,
+              "translation_p95_m": 0.28661561109073475,
+              "rotation_rmse_deg": 2.038041119525636
+            },
+            "10.0": {
+              "pairs": 551,
+              "translation_rmse_m": 0.15814061373908686,
+              "translation_median_m": 0.08502762792133209,
+              "translation_p95_m": 0.2923771830520435,
+              "rotation_rmse_deg": 2.5074391973758425
+            }
+          },
+          "orientation_ate_rmse_deg": 2.3585094348841387,
+          "base_config_sha256": "a69f14867b3d54377fb745a0cd9fa2b8b60de15e59c5e0edd292d7f6a2b10b77",
+          "trajectory_sha256": "56d9ba410c20021d98fb39b4a042b266987d227ec4d5c1373333606a2aa8d05f",
+          "output_bag_sha256": "ad98b634c9d94d4eb5df1429de0d5e6c5b2f07d0cb62875c3ab8a4856630f4e0",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "budget_decisions": {
+            "within_fixed_budget": 532,
+            "retained": 53,
+            "low_retention": 506
+          },
+          "sensitivity_gap_0.20_s": {
+            "common_samples": 778,
+            "position_ate_rmse_m": 0.13998222608599464
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 1089,
+            "median": 6.112253,
+            "p95": 35.5038512
+          }
+        }
+      },
+      "config_sha256": "a69f14867b3d54377fb745a0cd9fa2b8b60de15e59c5e0edd292d7f6a2b10b77",
+      "dense_guard": false,
+      "input_sha256": "3b66f77ddc6b055e3f931a4a5ec4404919be820192beb1bb7761a42bab76ecff",
+      "frames": 1091,
+      "topics": [
+        "/calibration/points",
+        "/alphasense/imu"
+      ],
+      "rate": 1.5,
+      "clock_tail_s": 10.0,
+      "player_queue": 20000,
+      "reduction_vs_observe_pct": 10.688467016542313,
+      "reduction_vs_budget_pct": 0.0
+    },
+    "eee_01": {
+      "reference": "NTU VIRAL /leica/pose/relative, development",
+      "reference_samples": 6616,
+      "config": "config/ntu_viral.yaml",
+      "evaluation": {
+        "position_only": true,
+        "grid": "estimate",
+        "max_interpolation_gap_s": 0.1,
+        "estimate_position_offset": [
+          -0.293656,
+          -0.012288,
+          -0.273095
+        ],
+        "rpe_seconds": [
+          1,
+          5,
+          10
+        ]
+      },
+      "methods": {
+        "observe": {
+          "common_samples": 3327,
+          "common_span_s": 336.19013166400003,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.08413849960922265,
+          "position_ate_median_m": 0.06719118108351685,
+          "position_ate_p95_m": 0.13324776026044402,
+          "position_ate_max_m": 0.5845954321796737,
+          "rpe": {},
+          "base_config_sha256": "03da744de5a28eed86ae43c1a275124aa8488f5b88c94781cb0f83b92ef945a1",
+          "trajectory_sha256": "5e00e49171b7732b2032a2ae071f3a5e5c20cd8e59a2d64b4f2221f0f492a263",
+          "output_bag_sha256": "b3a44bd8e4835975a57aca6dd8b7d5739650181816bbe2df802649882f083fe7",
+          "audit": {
+            "plane_frames": 3,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 1,
+            "frozen_ray_matches": 0
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 3981,
+            "median": 23.87049,
+            "p95": 46.317917
+          }
+        },
+        "budget": {
+          "common_samples": 3327,
+          "common_span_s": 336.19013166400003,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.08949572253173459,
+          "position_ate_median_m": 0.06887227288833511,
+          "position_ate_p95_m": 0.14069446378874498,
+          "position_ate_max_m": 0.6442171864732649,
+          "rpe": {},
+          "base_config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73",
+          "trajectory_sha256": "7a7086bc931a3475078a02fadf51384eb3b3d10bfbba4beea7dc1aa96c21494e",
+          "output_bag_sha256": "c866d8283748dcaa3b2edaaa76cbe971944ea4b297da8852b699ed40c1bb6be4",
+          "audit": {
+            "plane_frames": 3,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "budget_decisions": {
+            "low_retention": 245,
+            "dense_supported": 3738
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 3983,
+            "median": 26.89474,
+            "p95": 58.83152929999998
+          }
+        },
+        "mirror": {
+          "common_samples": 3327,
+          "common_span_s": 336.19013166400003,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.08310377164905422,
+          "position_ate_median_m": 0.06714298158686317,
+          "position_ate_p95_m": 0.13185709556789466,
+          "position_ate_max_m": 0.5430788698635614,
+          "rpe": {},
+          "base_config_sha256": "03da744de5a28eed86ae43c1a275124aa8488f5b88c94781cb0f83b92ef945a1",
+          "trajectory_sha256": "51899c57e4070bcf366cb3b65f2e6fb9cfb2f1c7db3c12da1f333d4c722bc199",
+          "output_bag_sha256": "ec0b7e9a821a5bc9bc16b4784c21e0c80aef517709bebbac913934b30bd8e5a9",
+          "audit": {
+            "plane_frames": 3,
+            "weighted_frames": 1,
+            "weighted_rows": 1,
+            "frozen_surface_matches": 1,
+            "frozen_ray_matches": 0
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 3983,
+            "median": 19.594933,
+            "p95": 29.297243999999996
+          }
+        },
+        "mpaw": {
+          "common_samples": 3327,
+          "common_span_s": 336.19013166400003,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.08949572253173459,
+          "position_ate_median_m": 0.06887227288833511,
+          "position_ate_p95_m": 0.14069446378874498,
+          "position_ate_max_m": 0.6442171864732649,
+          "rpe": {},
+          "base_config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73",
+          "trajectory_sha256": "7a7086bc931a3475078a02fadf51384eb3b3d10bfbba4beea7dc1aa96c21494e",
+          "output_bag_sha256": "8a8e874eaedf40eaea53016d45fbce97ac9bed5e7a1709d879a905ce08afcf34",
+          "audit": {
+            "plane_frames": 3,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "budget_decisions": {
+            "low_retention": 245,
+            "dense_supported": 3738
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 3983,
+            "median": 30.62632,
+            "p95": 86.89626769999997
+          }
+        }
+      },
+      "config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73",
+      "dense_guard": true,
+      "input_sha256": "7ea43946cffdd49c88d993ad3f192a4e90a8f6826eddc2ef1a9d4f5343ca6c17",
+      "frames": 3983,
+      "topics": [
+        "/os1_cloud_node1/points",
+        "/imu/imu"
+      ],
+      "rate": 2.0,
+      "clock_tail_s": 10.0,
+      "player_queue": 20000,
+      "reduction_vs_observe_pct": -6.367148151432822,
+      "reduction_vs_budget_pct": 0.0
+    },
+    "nya_01": {
+      "reference": "NTU VIRAL /leica/pose/relative, development",
+      "reference_samples": 7769,
+      "config": "config/ntu_viral.yaml",
+      "evaluation": {
+        "position_only": true,
+        "grid": "estimate",
+        "max_interpolation_gap_s": 0.1,
+        "estimate_position_offset": [
+          -0.293656,
+          -0.012288,
+          -0.273095
+        ],
+        "rpe_seconds": [
+          1,
+          5,
+          10
+        ]
+      },
+      "methods": {
+        "observe": {
+          "common_samples": 3890,
+          "common_span_s": 391.79346323000004,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.11882564988266196,
+          "position_ate_median_m": 0.07374911965036646,
+          "position_ate_p95_m": 0.22674372344451932,
+          "position_ate_max_m": 0.5521278362564624,
+          "rpe": {},
+          "base_config_sha256": "03da744de5a28eed86ae43c1a275124aa8488f5b88c94781cb0f83b92ef945a1",
+          "trajectory_sha256": "bf97ce3ba6187ea14e722c21e19837794d6e97291eedf053a50b7a6120acf7a9",
+          "output_bag_sha256": "e26a3249bc6cbcda6f978a2e86ca7f6c4764d8956641136ae67de1a36a36d896",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 3945,
+            "median": 18.964526,
+            "p95": 34.5235474
+          }
+        },
+        "budget": {
+          "common_samples": 3890,
+          "common_span_s": 391.79346323000004,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.08015938966174704,
+          "position_ate_median_m": 0.0652464508928976,
+          "position_ate_p95_m": 0.13994811804244078,
+          "position_ate_max_m": 0.3067728942845789,
+          "rpe": {},
+          "base_config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73",
+          "trajectory_sha256": "8a3afbc8d01a9723352a913500d2c47cb03353be112e7ccd835c10f42b4c878b",
+          "output_bag_sha256": "c1055aab703382926c2e55b9bd5a1d3fe5e891c7a091cbaffde02e5f8fc45a6b",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "budget_decisions": {
+            "dense_supported": 3838,
+            "low_retention": 108
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 3943,
+            "median": 25.744355,
+            "p95": 56.78132059999997
+          }
+        },
+        "mirror": {
+          "common_samples": 3890,
+          "common_span_s": 391.79346323000004,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.11882564988266196,
+          "position_ate_median_m": 0.07374911965036646,
+          "position_ate_p95_m": 0.22674372344451932,
+          "position_ate_max_m": 0.5521278362564624,
+          "rpe": {},
+          "base_config_sha256": "03da744de5a28eed86ae43c1a275124aa8488f5b88c94781cb0f83b92ef945a1",
+          "trajectory_sha256": "bf97ce3ba6187ea14e722c21e19837794d6e97291eedf053a50b7a6120acf7a9",
+          "output_bag_sha256": "3b98db2746e670286ae2841d0fb5746743d532ba899d1b680afa4e34ede22999",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 3945,
+            "median": 22.561822,
+            "p95": 46.76015039999997
+          }
+        },
+        "mpaw": {
+          "common_samples": 3890,
+          "common_span_s": 391.79346323000004,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.08015938966174704,
+          "position_ate_median_m": 0.0652464508928976,
+          "position_ate_p95_m": 0.13994811804244078,
+          "position_ate_max_m": 0.3067728942845789,
+          "rpe": {},
+          "base_config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73",
+          "trajectory_sha256": "8a3afbc8d01a9723352a913500d2c47cb03353be112e7ccd835c10f42b4c878b",
+          "output_bag_sha256": "1d840eb0143a20ae46d058485d22c7108e005f5e8885c92b675cf9624f2a40ea",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "budget_decisions": {
+            "dense_supported": 3838,
+            "low_retention": 108
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 3942,
+            "median": 29.044059,
+            "p95": 79.20001405
+          }
+        }
+      },
+      "config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73",
+      "dense_guard": true,
+      "input_sha256": "8e8655cea434bf78cb037a05bde4726e72a434cd37197e309a97d0c376e10061",
+      "frames": 3946,
+      "topics": [
+        "/os1_cloud_node1/points",
+        "/imu/imu"
+      ],
+      "rate": 2.0,
+      "clock_tail_s": 10.0,
+      "player_queue": 20000,
+      "reduction_vs_observe_pct": 32.54033136708876,
+      "reduction_vs_budget_pct": 0.0
+    },
+    "sbs_01": {
+      "reference": "NTU VIRAL /leica/pose/relative, development",
+      "reference_samples": 5623,
+      "config": "config/ntu_viral.yaml",
+      "evaluation": {
+        "position_only": true,
+        "grid": "estimate",
+        "max_interpolation_gap_s": 0.1,
+        "estimate_position_offset": [
+          -0.293656,
+          -0.012288,
+          -0.273095
+        ],
+        "rpe_seconds": [
+          1,
+          5,
+          10
+        ]
+      },
+      "methods": {
+        "observe": {
+          "common_samples": 2812,
+          "common_span_s": 288.782107591,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.08846354225005204,
+          "position_ate_median_m": 0.081008200447393,
+          "position_ate_p95_m": 0.14034323087027678,
+          "position_ate_max_m": 0.1846934344483214,
+          "rpe": {},
+          "base_config_sha256": "03da744de5a28eed86ae43c1a275124aa8488f5b88c94781cb0f83b92ef945a1",
+          "trajectory_sha256": "1618d4275eca765c438f81815ccd2693903a42f313557c9509560a5433d95142",
+          "output_bag_sha256": "b28dde7d2bdf7117ec44f44b8863c29c4207eff09d987bd0838c2c80e009867b",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 3537,
+            "median": 16.264994,
+            "p95": 28.54918699999998
+          }
+        },
+        "budget": {
+          "common_samples": 2812,
+          "common_span_s": 288.782107591,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.08902787650451092,
+          "position_ate_median_m": 0.0808487316019245,
+          "position_ate_p95_m": 0.14078425272588224,
+          "position_ate_max_m": 0.30050288581049756,
+          "rpe": {},
+          "base_config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73",
+          "trajectory_sha256": "680b43b058c657042054c17669ec88b9a292a70a0c3204593a949ad22ad9e6ef",
+          "output_bag_sha256": "938ab73ef253010fce08da1cea56c5207ec75dd55402c5c0c876afd3b68a4b95",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "budget_decisions": {
+            "low_retention": 719,
+            "dense_supported": 2818
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 3537,
+            "median": 20.79161,
+            "p95": 51.54206079999997
+          }
+        },
+        "mirror": {
+          "common_samples": 2812,
+          "common_span_s": 288.782107591,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.08846354225005204,
+          "position_ate_median_m": 0.081008200447393,
+          "position_ate_p95_m": 0.14034323087027678,
+          "position_ate_max_m": 0.1846934344483214,
+          "rpe": {},
+          "base_config_sha256": "03da744de5a28eed86ae43c1a275124aa8488f5b88c94781cb0f83b92ef945a1",
+          "trajectory_sha256": "1618d4275eca765c438f81815ccd2693903a42f313557c9509560a5433d95142",
+          "output_bag_sha256": "4a905849cd786afa3ea082bb375fa0fb623fbd57227f5cf185462f9918ffb6e3",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 3534,
+            "median": 17.476468500000003,
+            "p95": 34.94228054999999
+          }
+        },
+        "mpaw": {
+          "common_samples": 2812,
+          "common_span_s": 288.782107591,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.08902787650451092,
+          "position_ate_median_m": 0.0808487316019245,
+          "position_ate_p95_m": 0.14078425272588224,
+          "position_ate_max_m": 0.30050288581049756,
+          "rpe": {},
+          "base_config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73",
+          "trajectory_sha256": "680b43b058c657042054c17669ec88b9a292a70a0c3204593a949ad22ad9e6ef",
+          "output_bag_sha256": "5aa3d74bb027281dd7af945a547b6899c8762af2c8e3c8a34cd56993006256c9",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "budget_decisions": {
+            "low_retention": 719,
+            "dense_supported": 2818
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 3533,
+            "median": 24.707812,
+            "p95": 70.54828599999999
+          }
+        }
+      },
+      "config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73",
+      "dense_guard": true,
+      "input_sha256": "c526052a3f43e7907264ace4590303db1d21a013d157b4b47cee00c1f9332bc9",
+      "frames": 3537,
+      "topics": [
+        "/os1_cloud_node1/points",
+        "/imu/imu"
+      ],
+      "rate": 2.0,
+      "clock_tail_s": 10.0,
+      "player_queue": 20000,
+      "reduction_vs_observe_pct": -0.6379286202034873,
+      "reduction_vs_budget_pct": 0.0
+    },
+    "sbs_02": {
+      "reference": "NTU VIRAL /leica/pose/relative, additional flight, examined during configuration comparison",
+      "reference_samples": 6062,
+      "config": "config/ntu_viral.yaml",
+      "evaluation": {
+        "position_only": true,
+        "grid": "estimate",
+        "max_interpolation_gap_s": 0.1,
+        "estimate_position_offset": [
+          -0.293656,
+          -0.012288,
+          -0.273095
+        ],
+        "rpe_seconds": [
+          1,
+          5,
+          10
+        ]
+      },
+      "methods": {
+        "observe": {
+          "common_samples": 3052,
+          "common_span_s": 319.78207707400003,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.07689377074425226,
+          "position_ate_median_m": 0.05902213571996401,
+          "position_ate_p95_m": 0.1451972684246805,
+          "position_ate_max_m": 0.22355090805099445,
+          "rpe": {},
+          "base_config_sha256": "03da744de5a28eed86ae43c1a275124aa8488f5b88c94781cb0f83b92ef945a1",
+          "trajectory_sha256": "9c32dd712d1e313b26a7458262624d797ccc21d6f507a0fb1a6c0099b1ecb44f",
+          "output_bag_sha256": "318dcdeed1a96960b59ce23cc9e84876846f6eda21dba4c0c027559cdac8c48f",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 3724,
+            "median": 19.6040465,
+            "p95": 45.79940189999999
+          }
+        },
+        "budget": {
+          "common_samples": 3052,
+          "common_span_s": 319.78207707400003,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.07450291187647047,
+          "position_ate_median_m": 0.058865179348946334,
+          "position_ate_p95_m": 0.13986420172556452,
+          "position_ate_max_m": 0.2046078634551451,
+          "rpe": {},
+          "base_config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73",
+          "trajectory_sha256": "6f98ba4ec2a48eb50fcd97536ce88cb901a7af2d63f339fc3a873eeff005dfaf",
+          "output_bag_sha256": "b4a113ac2b64d2b286265fa6fca039bb4aec7c2ad2cdbbea73522624edeaadc3",
+          "audit": {
+            "plane_frames": 4,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 4,
+            "frozen_ray_matches": 0
+          },
+          "budget_decisions": {
+            "low_retention": 402,
+            "dense_supported": 3326
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 3725,
+            "median": 20.714664,
+            "p95": 44.250010799999984
+          }
+        },
+        "mirror": {
+          "common_samples": 3052,
+          "common_span_s": 319.78207707400003,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.07689377074425226,
+          "position_ate_median_m": 0.05902213571996401,
+          "position_ate_p95_m": 0.1451972684246805,
+          "position_ate_max_m": 0.22355090805099445,
+          "rpe": {},
+          "base_config_sha256": "03da744de5a28eed86ae43c1a275124aa8488f5b88c94781cb0f83b92ef945a1",
+          "trajectory_sha256": "9c32dd712d1e313b26a7458262624d797ccc21d6f507a0fb1a6c0099b1ecb44f",
+          "output_bag_sha256": "b957509364a4fffbefccd5aec1a5ba8389e7b007b40543df565c895c2dfac4c7",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 3726,
+            "median": 18.769789000000003,
+            "p95": 46.594500999999994
+          }
+        },
+        "mpaw": {
+          "common_samples": 3052,
+          "common_span_s": 319.78207707400003,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.07475540243795026,
+          "position_ate_median_m": 0.05823124261698791,
+          "position_ate_p95_m": 0.13958960993986141,
+          "position_ate_max_m": 0.2082223755637222,
+          "rpe": {},
+          "base_config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73",
+          "trajectory_sha256": "5faa7e5a381745f80a4533c5fc82c6929823b666a96a822766a0ac355fe24685",
+          "output_bag_sha256": "a6d7c75172910c080a7eb25e049c9d4e2b9247bc832107c76b48ba0779c71f9d",
+          "audit": {
+            "plane_frames": 4,
+            "weighted_frames": 3,
+            "weighted_rows": 3,
+            "frozen_surface_matches": 4,
+            "frozen_ray_matches": 0
+          },
+          "budget_decisions": {
+            "low_retention": 404,
+            "dense_supported": 3324
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 3725,
+            "median": 21.927752,
+            "p95": 63.22878679999988
+          }
+        }
+      },
+      "config_sha256": "84e49442bbe7a6548cc78d264f7d7fe5688806feba5b979a1bcdba1f2fa53f73",
+      "dense_guard": true,
+      "input_sha256": "a568a9e5b97c314202d5f7e5001a49875d2d84c9cfa737064eff95973e116326",
+      "frames": 3728,
+      "topics": [
+        "/os1_cloud_node1/points",
+        "/imu/imu"
+      ],
+      "rate": 2.5,
+      "clock_tail_s": 12.0,
+      "player_queue": 20000,
+      "reduction_vs_observe_pct": 2.7809382809619088,
+      "reduction_vs_budget_pct": -0.33890025922533873
+    },
+    "seq1": {
+      "reference": "3DRef Hesai, noisy synthetic IMU derived from the same pose source, 180 s",
+      "reference_samples": 1799,
+      "config": "config/seq1.yaml",
+      "evaluation": {
+        "position_only": false,
+        "grid": "estimate",
+        "max_interpolation_gap_s": 0.2,
+        "estimate_position_offset": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpe_seconds": [
+          1,
+          5,
+          10
+        ]
+      },
+      "methods": {
+        "observe": {
+          "common_samples": 1796,
+          "common_span_s": 179.64722800200002,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.04473423469339738,
+          "position_ate_median_m": 0.04104807148354485,
+          "position_ate_p95_m": 0.07135919035017996,
+          "position_ate_max_m": 0.09468417962122667,
+          "rpe": {
+            "1.0": {
+              "pairs": 1786,
+              "translation_rmse_m": 0.030267632314932257,
+              "translation_median_m": 0.019669695309248038,
+              "translation_p95_m": 0.05741981689742043,
+              "rotation_rmse_deg": 0.33355954114845704
+            },
+            "5.0": {
+              "pairs": 1746,
+              "translation_rmse_m": 0.037125766111261053,
+              "translation_median_m": 0.02971068266961504,
+              "translation_p95_m": 0.06332498809633935,
+              "rotation_rmse_deg": 0.4583119820151327
+            },
+            "10.0": {
+              "pairs": 1696,
+              "translation_rmse_m": 0.049336149824846236,
+              "translation_median_m": 0.04025997066968141,
+              "translation_p95_m": 0.08982716952736308,
+              "rotation_rmse_deg": 0.5806378974589529
+            }
+          },
+          "orientation_ate_rmse_deg": 0.5688021544490319,
+          "base_config_sha256": "df704afe04bcae66c28b721499bcb1eb9a9820264cb36bd7af620aebc917045f",
+          "trajectory_sha256": "2287a897350b4a0e3e72cceb68057c7ab53c32916349aa6cd29c5d95e4b4ce97",
+          "output_bag_sha256": "f61e9f39684655e61eb664a9ead32b6920556165fccd7341de1c60eca11a9eb2",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 1793,
+            "median": 6.206973,
+            "p95": 24.852870799999994
+          }
+        },
+        "mpaw": {
+          "common_samples": 1796,
+          "common_span_s": 179.64722800200002,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.04539234478906776,
+          "position_ate_median_m": 0.04247851110509744,
+          "position_ate_p95_m": 0.07100881990268623,
+          "position_ate_max_m": 0.0943117292012342,
+          "rpe": {
+            "1.0": {
+              "pairs": 1786,
+              "translation_rmse_m": 0.03045517086680112,
+              "translation_median_m": 0.019946082200753494,
+              "translation_p95_m": 0.0599943954215885,
+              "rotation_rmse_deg": 0.3286815559209247
+            },
+            "5.0": {
+              "pairs": 1746,
+              "translation_rmse_m": 0.03771145668258315,
+              "translation_median_m": 0.029993741735639984,
+              "translation_p95_m": 0.06602647975263387,
+              "rotation_rmse_deg": 0.43781049525408156
+            },
+            "10.0": {
+              "pairs": 1696,
+              "translation_rmse_m": 0.05065032357440292,
+              "translation_median_m": 0.04022788878753219,
+              "translation_p95_m": 0.09367802784395945,
+              "rotation_rmse_deg": 0.5465386842546021
+            }
+          },
+          "orientation_ate_rmse_deg": 0.5232749258505321,
+          "base_config_sha256": "df704afe04bcae66c28b721499bcb1eb9a9820264cb36bd7af620aebc917045f",
+          "trajectory_sha256": "4c438febbdee6915a9da2cc696a788d12f749cd83b834af77c702b3c3345d49e",
+          "output_bag_sha256": "1f4a9c758591915bf4eec5a78a456ec5e74fd7364c491abc5eee0f0b10d0c81c",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "budget_decisions": {
+            "low_retention": 690,
+            "retained": 412,
+            "within_fixed_budget": 694
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 1795,
+            "median": 6.632971,
+            "p95": 26.099125999999995
+          }
+        }
+      },
+      "config_sha256": "df704afe04bcae66c28b721499bcb1eb9a9820264cb36bd7af620aebc917045f",
+      "dense_guard": false,
+      "input_sha256": "43d1b0890e4b987c259a704e0fdea29c55c3e916fb6742cbbe0f6b6a469cc324",
+      "frames": 1796,
+      "topics": [
+        "/velodyne_points",
+        "/imu/data"
+      ],
+      "rate": 2.5,
+      "clock_tail_s": 10.0,
+      "player_queue": 20000,
+      "reduction_vs_observe_pct": -1.4711553694412682
+    },
+    "mirror_v1": {
+      "reference": "3DRef Hesai, noisy synthetic IMU derived from the same pose source, 180 s; additional simulated lidar errors and multipath mirror_v1",
+      "reference_samples": 1799,
+      "config": "config/seq1.yaml",
+      "evaluation": {
+        "position_only": false,
+        "grid": "estimate",
+        "max_interpolation_gap_s": 0.2,
+        "estimate_position_offset": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpe_seconds": [
+          1,
+          5,
+          10
+        ]
+      },
+      "methods": {
+        "observe": {
+          "common_samples": 1796,
+          "common_span_s": 179.64722800200002,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.049584573694691055,
+          "position_ate_median_m": 0.04099900456578802,
+          "position_ate_p95_m": 0.08260441276451085,
+          "position_ate_max_m": 0.15028441046262367,
+          "rpe": {
+            "1.0": {
+              "pairs": 1786,
+              "translation_rmse_m": 0.03486894993534586,
+              "translation_median_m": 0.022504757430309406,
+              "translation_p95_m": 0.06890075547329949,
+              "rotation_rmse_deg": 0.40993804171904596
+            },
+            "5.0": {
+              "pairs": 1746,
+              "translation_rmse_m": 0.05103830034091117,
+              "translation_median_m": 0.03481185046853399,
+              "translation_p95_m": 0.10497229080770995,
+              "rotation_rmse_deg": 0.6230207343637523
+            },
+            "10.0": {
+              "pairs": 1696,
+              "translation_rmse_m": 0.06927693592804338,
+              "translation_median_m": 0.04677589204550305,
+              "translation_p95_m": 0.13128313580190437,
+              "rotation_rmse_deg": 0.7091572571649724
+            }
+          },
+          "orientation_ate_rmse_deg": 0.6783517526768017,
+          "base_config_sha256": "df704afe04bcae66c28b721499bcb1eb9a9820264cb36bd7af620aebc917045f",
+          "trajectory_sha256": "18ad37443f3bcfc17cff9dafafa154e4658fd3b8757377eb4974a0eba8615072",
+          "output_bag_sha256": "b084266714a10509e878557abd958aa4dcf1b698925e8df8a6e05d4f5a52d377",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 1795,
+            "median": 4.028831,
+            "p95": 10.800359199999999
+          }
+        },
+        "mpaw": {
+          "common_samples": 1796,
+          "common_span_s": 179.64722800200002,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.046734778233877255,
+          "position_ate_median_m": 0.037687104276175235,
+          "position_ate_p95_m": 0.07945825353451325,
+          "position_ate_max_m": 0.14195170978964666,
+          "rpe": {
+            "1.0": {
+              "pairs": 1786,
+              "translation_rmse_m": 0.035854074453076076,
+              "translation_median_m": 0.02213363529367434,
+              "translation_p95_m": 0.0732994608894842,
+              "rotation_rmse_deg": 0.39907235111109784
+            },
+            "5.0": {
+              "pairs": 1746,
+              "translation_rmse_m": 0.04891261438177983,
+              "translation_median_m": 0.033639318398100145,
+              "translation_p95_m": 0.09860062391389039,
+              "rotation_rmse_deg": 0.5506442827296208
+            },
+            "10.0": {
+              "pairs": 1696,
+              "translation_rmse_m": 0.06400857054570053,
+              "translation_median_m": 0.04429893520982094,
+              "translation_p95_m": 0.11664803270780516,
+              "rotation_rmse_deg": 0.638270563028457
+            }
+          },
+          "orientation_ate_rmse_deg": 0.6437893083926578,
+          "base_config_sha256": "df704afe04bcae66c28b721499bcb1eb9a9820264cb36bd7af620aebc917045f",
+          "trajectory_sha256": "504aebadaa9c36e4caede84b3e4b42abba48c9eefef3204b83faeb8311974185",
+          "output_bag_sha256": "5e2b9459dd1def6d55d5706b9f36c88d3264f0a22e33e7e2354c5632a8be0174",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "budget_decisions": {
+            "low_retention": 436,
+            "retained": 310,
+            "within_fixed_budget": 1050
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 1793,
+            "median": 4.107104,
+            "p95": 11.566274399999985
+          }
+        }
+      },
+      "config_sha256": "df704afe04bcae66c28b721499bcb1eb9a9820264cb36bd7af620aebc917045f",
+      "dense_guard": false,
+      "input_sha256": "f26a3cc82813a6dca11e0cf793bba00b1e0a55e4ff6f1efed1f18b529afff634",
+      "frames": 1796,
+      "topics": [
+        "/velodyne_points",
+        "/imu/data"
+      ],
+      "rate": 2.5,
+      "clock_tail_s": 10.0,
+      "player_queue": 20000,
+      "reduction_vs_observe_pct": 5.747342869903349
+    },
+    "mirror_v2": {
+      "reference": "3DRef Hesai, noisy synthetic IMU derived from the same pose source, 180 s; additional simulated lidar errors and multipath mirror_v2",
+      "reference_samples": 1799,
+      "config": "config/seq1.yaml",
+      "evaluation": {
+        "position_only": false,
+        "grid": "estimate",
+        "max_interpolation_gap_s": 0.2,
+        "estimate_position_offset": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpe_seconds": [
+          1,
+          5,
+          10
+        ]
+      },
+      "methods": {
+        "observe": {
+          "common_samples": 1796,
+          "common_span_s": 179.64722800200002,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.049584573694691055,
+          "position_ate_median_m": 0.04099900456578802,
+          "position_ate_p95_m": 0.08260441276451085,
+          "position_ate_max_m": 0.15028441046262367,
+          "rpe": {
+            "1.0": {
+              "pairs": 1786,
+              "translation_rmse_m": 0.03486894993534586,
+              "translation_median_m": 0.022504757430309406,
+              "translation_p95_m": 0.06890075547329949,
+              "rotation_rmse_deg": 0.40993804171904596
+            },
+            "5.0": {
+              "pairs": 1746,
+              "translation_rmse_m": 0.05103830034091117,
+              "translation_median_m": 0.03481185046853399,
+              "translation_p95_m": 0.10497229080770995,
+              "rotation_rmse_deg": 0.6230207343637523
+            },
+            "10.0": {
+              "pairs": 1696,
+              "translation_rmse_m": 0.06927693592804338,
+              "translation_median_m": 0.04677589204550305,
+              "translation_p95_m": 0.13128313580190437,
+              "rotation_rmse_deg": 0.7091572571649724
+            }
+          },
+          "orientation_ate_rmse_deg": 0.6783517526768017,
+          "base_config_sha256": "df704afe04bcae66c28b721499bcb1eb9a9820264cb36bd7af620aebc917045f",
+          "trajectory_sha256": "18ad37443f3bcfc17cff9dafafa154e4658fd3b8757377eb4974a0eba8615072",
+          "output_bag_sha256": "deee9a252440f442359874893e27884f4f901752cc4e7a495f65149c50b6fa42",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 1795,
+            "median": 3.903212,
+            "p95": 9.117182099999999
+          }
+        },
+        "mpaw": {
+          "common_samples": 1796,
+          "common_span_s": 179.64722800200002,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.046734778233877255,
+          "position_ate_median_m": 0.037687104276175235,
+          "position_ate_p95_m": 0.07945825353451325,
+          "position_ate_max_m": 0.14195170978964666,
+          "rpe": {
+            "1.0": {
+              "pairs": 1786,
+              "translation_rmse_m": 0.035854074453076076,
+              "translation_median_m": 0.02213363529367434,
+              "translation_p95_m": 0.0732994608894842,
+              "rotation_rmse_deg": 0.39907235111109784
+            },
+            "5.0": {
+              "pairs": 1746,
+              "translation_rmse_m": 0.04891261438177983,
+              "translation_median_m": 0.033639318398100145,
+              "translation_p95_m": 0.09860062391389039,
+              "rotation_rmse_deg": 0.5506442827296208
+            },
+            "10.0": {
+              "pairs": 1696,
+              "translation_rmse_m": 0.06400857054570053,
+              "translation_median_m": 0.04429893520982094,
+              "translation_p95_m": 0.11664803270780516,
+              "rotation_rmse_deg": 0.638270563028457
+            }
+          },
+          "orientation_ate_rmse_deg": 0.6437893083926578,
+          "base_config_sha256": "df704afe04bcae66c28b721499bcb1eb9a9820264cb36bd7af620aebc917045f",
+          "trajectory_sha256": "504aebadaa9c36e4caede84b3e4b42abba48c9eefef3204b83faeb8311974185",
+          "output_bag_sha256": "343233f462eeeed1cf250ccf7e4fad0bb5ce831b50e0c048a9df82e0e3a5f4ac",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "budget_decisions": {
+            "low_retention": 436,
+            "retained": 310,
+            "within_fixed_budget": 1050
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 1795,
+            "median": 4.218747,
+            "p95": 12.124365699999998
+          }
+        }
+      },
+      "config_sha256": "df704afe04bcae66c28b721499bcb1eb9a9820264cb36bd7af620aebc917045f",
+      "dense_guard": false,
+      "input_sha256": "472716b2431a5107bec7f3d825cb3eda0b51cc56d65ff1bbc40a125270499e58",
+      "frames": 1796,
+      "topics": [
+        "/velodyne_points",
+        "/imu/data"
+      ],
+      "rate": 2.5,
+      "clock_tail_s": 10.0,
+      "player_queue": 20000,
+      "reduction_vs_observe_pct": 5.747342869903349
+    },
+    "subtle": {
+      "reference": "3DRef Hesai, noisy synthetic IMU derived from the same pose source, 180 s; additional simulated lidar errors and multipath subtle",
+      "reference_samples": 1799,
+      "config": "config/seq1.yaml",
+      "evaluation": {
+        "position_only": false,
+        "grid": "estimate",
+        "max_interpolation_gap_s": 0.2,
+        "estimate_position_offset": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpe_seconds": [
+          1,
+          5,
+          10
+        ]
+      },
+      "methods": {
+        "observe": {
+          "common_samples": 1796,
+          "common_span_s": 179.64722800200002,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.04564668796759593,
+          "position_ate_median_m": 0.040281097330974104,
+          "position_ate_p95_m": 0.07487247635353038,
+          "position_ate_max_m": 0.10952498234011392,
+          "rpe": {
+            "1.0": {
+              "pairs": 1786,
+              "translation_rmse_m": 0.03221547488686301,
+              "translation_median_m": 0.020400458623372586,
+              "translation_p95_m": 0.059981875681637174,
+              "rotation_rmse_deg": 0.3524899617825593
+            },
+            "5.0": {
+              "pairs": 1746,
+              "translation_rmse_m": 0.0397986293233836,
+              "translation_median_m": 0.032148212634932144,
+              "translation_p95_m": 0.0678459981073668,
+              "rotation_rmse_deg": 0.4312304294540272
+            },
+            "10.0": {
+              "pairs": 1696,
+              "translation_rmse_m": 0.05507801841660944,
+              "translation_median_m": 0.0445347632679543,
+              "translation_p95_m": 0.09614821458155351,
+              "rotation_rmse_deg": 0.51669253356508
+            }
+          },
+          "orientation_ate_rmse_deg": 0.47607571634521567,
+          "base_config_sha256": "df704afe04bcae66c28b721499bcb1eb9a9820264cb36bd7af620aebc917045f",
+          "trajectory_sha256": "2798c777ec58dc3de1d6525ed2881a99bc430b57706b0886b4a5a92ad0d139b7",
+          "output_bag_sha256": "4514dde41a416349e9e98fc85e8b5ae580e77371067a9694423929b6fdc031c7",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 1796,
+            "median": 4.285662,
+            "p95": 11.065464
+          }
+        },
+        "mpaw": {
+          "common_samples": 1796,
+          "common_span_s": 179.64722800200002,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 0.045974346243677536,
+          "position_ate_median_m": 0.04075658870282524,
+          "position_ate_p95_m": 0.07460808255405477,
+          "position_ate_max_m": 0.11217383247776269,
+          "rpe": {
+            "1.0": {
+              "pairs": 1786,
+              "translation_rmse_m": 0.032744745881133595,
+              "translation_median_m": 0.02099166152401525,
+              "translation_p95_m": 0.06111216435183073,
+              "rotation_rmse_deg": 0.35306483495418056
+            },
+            "5.0": {
+              "pairs": 1746,
+              "translation_rmse_m": 0.04023990221562413,
+              "translation_median_m": 0.03218250914852776,
+              "translation_p95_m": 0.07007513474904017,
+              "rotation_rmse_deg": 0.4203686952182893
+            },
+            "10.0": {
+              "pairs": 1696,
+              "translation_rmse_m": 0.055281034527338804,
+              "translation_median_m": 0.045054573068904064,
+              "translation_p95_m": 0.09613212880382609,
+              "rotation_rmse_deg": 0.504203843744714
+            }
+          },
+          "orientation_ate_rmse_deg": 0.4710075602584789,
+          "base_config_sha256": "df704afe04bcae66c28b721499bcb1eb9a9820264cb36bd7af620aebc917045f",
+          "trajectory_sha256": "632a442512c749543445a038b0e886047cc40c71cc7776d4f03874ce6f83c2c3",
+          "output_bag_sha256": "0e79b98f4d560f6a5c37dd331666e0e9fc72091835bbdd2a8d1a714480b8d153",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "budget_decisions": {
+            "low_retention": 525,
+            "retained": 431,
+            "within_fixed_budget": 840
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 1795,
+            "median": 4.305024,
+            "p95": 11.0698925
+          }
+        }
+      },
+      "config_sha256": "df704afe04bcae66c28b721499bcb1eb9a9820264cb36bd7af620aebc917045f",
+      "dense_guard": false,
+      "input_sha256": "b15b78e8dcbc9a43d0964dfc18bccb9e49198ac2f200489af7fa328066d16a3a",
+      "frames": 1796,
+      "topics": [
+        "/velodyne_points",
+        "/imu/data"
+      ],
+      "rate": 2.5,
+      "clock_tail_s": 10.0,
+      "player_queue": 20000,
+      "reduction_vs_observe_pct": -0.7178139108673154
+    },
+    "tunnel_d": {
+      "reference": "ENWIDE prism positions, stress test",
+      "reference_samples": 23300,
+      "config": "config/enwide.yaml",
+      "evaluation": {
+        "position_only": true,
+        "grid": "estimate",
+        "max_interpolation_gap_s": 0.1,
+        "estimate_position_offset": [
+          -0.006253,
+          0.011775,
+          0.10825
+        ],
+        "rpe_seconds": [
+          1,
+          5,
+          10
+        ]
+      },
+      "methods": {
+        "observe": {
+          "common_samples": 1170,
+          "common_span_s": 118.41433930400001,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 32.85696172265177,
+          "position_ate_median_m": 17.64791713930311,
+          "position_ate_p95_m": 73.12476173070796,
+          "position_ate_max_m": 75.31304604448628,
+          "rpe": {},
+          "base_config_sha256": "1bb48addf4f69113160746fb832bda6b9c1bb91783cbce15691e1519d036e40d",
+          "trajectory_sha256": "64a9ed33a7d69c3ea31b803b6ecd26f5979dd030998b020929e4bc6666b622a7",
+          "output_bag_sha256": "3acae78bee34280d9c01df10b3c6c136a475bd6abc1dd1c04f103d3dadb5dceb",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 1182,
+            "median": 14.084261999999999,
+            "p95": 39.85713065
+          }
+        },
+        "budget": {
+          "common_samples": 1170,
+          "common_span_s": 118.41433930400001,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 22.20968562730127,
+          "position_ate_median_m": 14.764889081838465,
+          "position_ate_p95_m": 55.50593371727939,
+          "position_ate_max_m": 57.704167421115756,
+          "rpe": {},
+          "base_config_sha256": "1bb48addf4f69113160746fb832bda6b9c1bb91783cbce15691e1519d036e40d",
+          "trajectory_sha256": "1f5f8486e075c0769aa2190730edb4fb591481660a5dcd4cd54e48b9398dca41",
+          "output_bag_sha256": "4b074baa80ee6e6993a5159e2920c9fa4d2819d457c8d8bde59a51ba31b0b9e7",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "budget_decisions": {
+            "low_retention": 1184,
+            "within_fixed_budget": 1
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 1183,
+            "median": 16.303101,
+            "p95": 28.10672059999998
+          }
+        },
+        "mirror": {
+          "common_samples": 1170,
+          "common_span_s": 118.41433930400001,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 32.85696172265177,
+          "position_ate_median_m": 17.64791713930311,
+          "position_ate_p95_m": 73.12476173070796,
+          "position_ate_max_m": 75.31304604448628,
+          "rpe": {},
+          "base_config_sha256": "1bb48addf4f69113160746fb832bda6b9c1bb91783cbce15691e1519d036e40d",
+          "trajectory_sha256": "64a9ed33a7d69c3ea31b803b6ecd26f5979dd030998b020929e4bc6666b622a7",
+          "output_bag_sha256": "2875a54868aaf2305571b32eca1ad7bb6778b7581dacefab96313a8ceec0c85c",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 1181,
+            "median": 13.690943,
+            "p95": 22.61748
+          }
+        },
+        "mpaw": {
+          "common_samples": 1170,
+          "common_span_s": 118.41433930400001,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 22.20968562730127,
+          "position_ate_median_m": 14.764889081838465,
+          "position_ate_p95_m": 55.50593371727939,
+          "position_ate_max_m": 57.704167421115756,
+          "rpe": {},
+          "base_config_sha256": "1bb48addf4f69113160746fb832bda6b9c1bb91783cbce15691e1519d036e40d",
+          "trajectory_sha256": "1f5f8486e075c0769aa2190730edb4fb591481660a5dcd4cd54e48b9398dca41",
+          "output_bag_sha256": "61eb0e6b306b018e88fdb8e2f3fce782e86661c2b381dd0cc0bc19ccbf98fb5f",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "budget_decisions": {
+            "low_retention": 1184,
+            "within_fixed_budget": 1
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 1183,
+            "median": 17.272357,
+            "p95": 32.4823771
+          }
+        }
+      },
+      "config_sha256": "1bb48addf4f69113160746fb832bda6b9c1bb91783cbce15691e1519d036e40d",
+      "dense_guard": false,
+      "input_sha256": "afa448cd2ee32921cd514bb7d4c2e139f642bb164f66b1d556cf48c0c798406e",
+      "frames": 1185,
+      "topics": [
+        "/ouster/points",
+        "/ouster/imu"
+      ],
+      "rate": 1.5,
+      "clock_tail_s": 12.0,
+      "player_queue": 20000,
+      "reduction_vs_observe_pct": 32.404931975223406,
+      "reduction_vs_budget_pct": 0.0
+    },
+    "tunnel_s": {
+      "reference": "ENWIDE prism positions, stress test",
+      "reference_samples": 46843,
+      "config": "config/enwide.yaml",
+      "evaluation": {
+        "position_only": true,
+        "grid": "estimate",
+        "max_interpolation_gap_s": 0.1,
+        "estimate_position_offset": [
+          -0.006253,
+          0.011775,
+          0.10825
+        ],
+        "rpe_seconds": [
+          1,
+          5,
+          10
+        ]
+      },
+      "methods": {
+        "observe": {
+          "common_samples": 2357,
+          "common_span_s": 237.507076264,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 40.8050011606827,
+          "position_ate_median_m": 38.094483340592824,
+          "position_ate_p95_m": 61.082742256898015,
+          "position_ate_max_m": 64.9913267803507,
+          "rpe": {},
+          "base_config_sha256": "1bb48addf4f69113160746fb832bda6b9c1bb91783cbce15691e1519d036e40d",
+          "trajectory_sha256": "c663473dc95b6461f8c7c65fd30333186987148f76284eddb6e07c2bc8c5aad9",
+          "output_bag_sha256": "2455bfb268193f8d09627d405d48bd98bd8f3d6c775ca79aa3b44c5d422e91c4",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 2375,
+            "median": 12.059903,
+            "p95": 26.84437259999995
+          }
+        },
+        "mpaw": {
+          "common_samples": 2357,
+          "common_span_s": 237.507076264,
+          "alignment": "SE(3), no scale, Umeyama fit over all common samples",
+          "position_ate_rmse_m": 40.8050011606827,
+          "position_ate_median_m": 38.094483340592824,
+          "position_ate_p95_m": 61.082742256898015,
+          "position_ate_max_m": 64.9913267803507,
+          "rpe": {},
+          "base_config_sha256": "1bb48addf4f69113160746fb832bda6b9c1bb91783cbce15691e1519d036e40d",
+          "trajectory_sha256": "c663473dc95b6461f8c7c65fd30333186987148f76284eddb6e07c2bc8c5aad9",
+          "output_bag_sha256": "915e184a521b501d3e2475b1919142d9e0dde2c9add68ae8f74c43a9ef04356b",
+          "audit": {
+            "plane_frames": 0,
+            "weighted_frames": 0,
+            "weighted_rows": 0,
+            "frozen_surface_matches": 0,
+            "frozen_ray_matches": 0
+          },
+          "budget_decisions": {
+            "low_retention": 2376
+          },
+          "diagnostic_frame_ms": {
+            "logged_rows": 2374,
+            "median": 14.685552999999999,
+            "p95": 30.2539455
+          }
+        }
+      },
+      "config_sha256": "1bb48addf4f69113160746fb832bda6b9c1bb91783cbce15691e1519d036e40d",
+      "dense_guard": false,
+      "input_sha256": "5f9508b1c340ddf1049e910cc728c3f25134a58fcae052ee7daadc4bbe20e329",
+      "frames": 2376,
+      "topics": [
+        "/ouster/points",
+        "/ouster/imu"
+      ],
+      "rate": 1.5,
+      "clock_tail_s": 12.0,
+      "player_queue": 20000,
+      "reduction_vs_observe_pct": 0.0
+    }
+  },
+  "ntu_macro_rmse_m": {
+    "observe": 0.09208036562154723,
+    "budget": 0.08329647514361575,
+    "mirror": 0.09182168363150511,
+    "mpaw": 0.0833595977839857
+  },
+  "ntu_pooled_rmse_m": {
+    "observe": 0.09519024776141945,
+    "budget": 0.08334758523866119,
+    "mirror": 0.09495878027957412,
+    "mpaw": 0.08340031634544488
+  },
+  "ntuprotocol": "The strict YAML was used for observe and mirror. Their effective settings match the current YAML byte-for-value after disabling budget. The budget and MPAW results use the final dense option. Config selection used results on this suite.",
+  "implementation_revision": "1ed3cfce462b8c8a302b1439e9c2876684025140",
+  "reproduction": "ROS Noetic, /usr/bin/python3, FAST_LIO_SYNC_REBUILD=1 and OMP_NUM_THREADS=1. Seven CTest targets include the 16 Python cases.",
+  "notes": {
+    "mirror_v1_and_mirror_v2": "Same simulated lidar error model and seed. Both trajectories are identical. Count once.",
+    "simulation": "Separate sensitivity analysis in room_validation.json.",
+    "metrics": "All position errors in metres. Normalized trajectory hashes use the int64 timestamps then float64 positions then float64 xyzw on a little-endian machine."
+  }
+}

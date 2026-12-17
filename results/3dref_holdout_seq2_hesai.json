@@ -1,0 +1,205 @@
+{
+  "source": "3DRef raw raycast",
+  "sequence": "seq2",
+  "sensor": "hesai",
+  "scans": 111,
+  "first": "1689414967.009774.ply",
+  "last": "1689415700.099830.ply",
+  "manifest_sha256": "f8fee36e78bc24ddceb64b1280659edc5f97389762a95e131b2d69b689f92fb7",
+  "binary_sha256": "e20c078e6671e071f309cfb40c0fb0df57e1af393afd3442a6d4cb86179ed13d",
+  "expected_rings": 64,
+  "counts": {
+    "input_points": 3919273,
+    "ring_equals_intensity": 20840,
+    "ring_outside_sensor": 0,
+    "return_number_zero": 0
+  },
+  "raw_class_counts": [
+    173641,
+    2850082,
+    359893,
+    0,
+    112938,
+    150438,
+    272281
+  ],
+  "stride": 3,
+  "blind_m": 0.5,
+  "scored_class_counts_including_ignored": [
+    57928,
+    950057,
+    120027,
+    0,
+    37629,
+    50112,
+    90709
+  ],
+  "bins": 4096,
+  "positive_class": 5,
+  "ignored_class": 0,
+  "scope": "Single-scan score only. Native point order. No plane or odometry inference.",
+  "methods": {
+    "score": {
+      "positive": 50112,
+      "negative": 1198422,
+      "prevalence": 0.04013667228926084,
+      "average_precision_binned": 0.06796545940657478,
+      "roc_auc_binned": 0.5953639500585803,
+      "thresholds": {
+        "0.55": {
+          "tp": 12145,
+          "fp": 83907,
+          "fn": 37967,
+          "tn": 1114515,
+          "precision": 0.12644192728938491,
+          "recall": 0.24235712005108556,
+          "f1": 0.16618319148353905,
+          "false_positive_rate": 0.07001456915844335,
+          "fraction_flagged_by_class": {
+            "1": 0.04426365996987549,
+            "2": 0.15429028468594566,
+            "3": null,
+            "4": 0.020037736851896144,
+            "5": 0.24235712005108556,
+            "6": 0.2489389145509266
+          }
+        }
+      }
+    },
+    "intensity": {
+      "positive": 50112,
+      "negative": 1198422,
+      "prevalence": 0.04013667228926084,
+      "average_precision_binned": 0.04247258662401801,
+      "roc_auc_binned": 0.5182256181136257,
+      "thresholds": {
+        "0.55": {
+          "tp": 722,
+          "fp": 9369,
+          "fn": 49390,
+          "tn": 1189053,
+          "precision": 0.07154890496482014,
+          "recall": 0.01440772669220945,
+          "f1": 0.02398551567197648,
+          "false_positive_rate": 0.00781778038120128,
+          "fraction_flagged_by_class": {
+            "1": 0.006512240844496699,
+            "2": 0.01023936281003441,
+            "3": null,
+            "4": 0.0017008158601078955,
+            "5": 0.01440772669220945,
+            "6": 0.02082483546285374
+          }
+        }
+      }
+    },
+    "jump": {
+      "positive": 50112,
+      "negative": 1198422,
+      "prevalence": 0.04013667228926084,
+      "average_precision_binned": 0.06533755967452558,
+      "roc_auc_binned": 0.5843147238462261,
+      "thresholds": {
+        "0.55": {
+          "tp": 11797,
+          "fp": 77831,
+          "fn": 38315,
+          "tn": 1120591,
+          "precision": 0.13162181461150532,
+          "recall": 0.23541267560664111,
+          "f1": 0.1688421353943037,
+          "false_positive_rate": 0.06494456877460528,
+          "fraction_flagged_by_class": {
+            "1": 0.03945657997362263,
+            "2": 0.14750847725928332,
+            "3": null,
+            "4": 0.018815275452443592,
+            "5": 0.23541267560664111,
+            "6": 0.24178416695146016
+          }
+        }
+      }
+    },
+    "occlusion": {
+      "positive": 50112,
+      "negative": 1198422,
+      "prevalence": 0.04013667228926084,
+      "average_precision_binned": 0.26237619433587966,
+      "roc_auc_binned": 0.899637222557204,
+      "thresholds": {
+        "0.55": {
+          "tp": 40283,
+          "fp": 155182,
+          "fn": 9829,
+          "tn": 1043240,
+          "precision": 0.20608804645332923,
+          "recall": 0.8038593550446999,
+          "f1": 0.32806818228091394,
+          "false_positive_rate": 0.1294886108566098,
+          "fraction_flagged_by_class": {
+            "1": 0.08494016674788986,
+            "2": 0.016812883767818906,
+            "3": null,
+            "4": 0.013925429854633395,
+            "5": 0.8038593550446999,
+            "6": 0.7931076298933953
+          }
+        }
+      }
+    },
+    "context": {
+      "positive": 50112,
+      "negative": 1198422,
+      "prevalence": 0.04013667228926084,
+      "average_precision_binned": 0.2611087949935952,
+      "roc_auc_binned": 0.8989249567883235,
+      "thresholds": {
+        "0.55": {
+          "tp": 41069,
+          "fp": 172796,
+          "fn": 9043,
+          "tn": 1025626,
+          "precision": 0.19203235686063638,
+          "recall": 0.8195442209450831,
+          "f1": 0.3111558961576198,
+          "false_positive_rate": 0.14418627161383887,
+          "fraction_flagged_by_class": {
+            "1": 0.09913826223058196,
+            "2": 0.04222383297091488,
+            "3": null,
+            "4": 0.020170613090967075,
+            "5": 0.8195442209450831,
+            "6": 0.8023680119943997
+          }
+        }
+      }
+    },
+    "later_return_control": {
+      "positive": 50112,
+      "negative": 1198422,
+      "prevalence": 0.04013667228926084,
+      "average_precision_binned": 0.16408016824572405,
+      "roc_auc_binned": 0.7557519563333542,
+      "thresholds": {
+        "0.55": {
+          "tp": 29255,
+          "fp": 86632,
+          "fn": 20857,
+          "tn": 1111790,
+          "precision": 0.2524441913243073,
+          "recall": 0.5837923052362708,
+          "f1": 0.35247200284339064,
+          "false_positive_rate": 0.07228839256956231,
+          "fraction_flagged_by_class": {
+            "1": 0.0337653425005026,
+            "2": 0.004440667516475459,
+            "3": null,
+            "4": 0.0035876584549150922,
+            "5": 0.5837923052362708,
+            "6": 0.5940424875150205
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "purpose": "Density sensitivity on the estimate grid. Simultaneous guard thresholds 4 x budget, 0.08 per full row and 0.05 per subset row. Final config enables relaxation only for NTU VIRAL. All other profiles keep the strict guard.",
+  "sequences": {
+    "flight": {
+      "frames": 853,
+      "common_samples": 853,
+      "guard_off_rmse_m": 0.03532144431222328,
+      "guard_on_rmse_m": 0.03532144431222328,
+      "identical_poses": true
+    },
+    "exp07": {
+      "frames": 1319,
+      "common_samples": 6,
+      "guard_off_rmse_m": 0.06918701463567996,
+      "guard_on_rmse_m": 0.06918701463567996,
+      "identical_poses": true
+    },
+    "exp18": {
+      "frames": 1091,
+      "common_samples": 756,
+      "guard_off_rmse_m": 0.14028059369912266,
+      "guard_on_rmse_m": 0.14212696176132109,
+      "identical_poses": false
+    },
+    "eee_01": {
+      "frames": 3983,
+      "common_samples": 3327,
+      "guard_off_rmse_m": 0.08310377164905422,
+      "guard_on_rmse_m": 0.08949572253173459,
+      "identical_poses": false,
+      "guard_on_repeat_identical": true,
+      "guard_on_repeat_rmse_m": 0.08949572253173459,
+      "density6_rmse_m": 0.08688709873819886
+    },
+    "nya_01": {
+      "frames": 3946,
+      "common_samples": 3890,
+      "guard_off_rmse_m": 0.11882564988266196,
+      "guard_on_rmse_m": 0.08015938966174704,
+      "identical_poses": false,
+      "guard_on_repeat_identical": true,
+      "guard_on_repeat_rmse_m": 0.08015938966174704,
+      "density6_rmse_m": 0.0936369545828506
+    },
+    "sbs_01": {
+      "frames": 3537,
+      "common_samples": 2812,
+      "guard_off_rmse_m": 0.08846354225005204,
+      "guard_on_rmse_m": 0.08902787650451092,
+      "identical_poses": false,
+      "guard_on_repeat_identical": true,
+      "guard_on_repeat_rmse_m": 0.08902787650451092
+    },
+    "sbs_02": {
+      "frames": 3728,
+      "common_samples": 3052,
+      "guard_off_rmse_m": 0.07689377074425226,
+      "guard_on_rmse_m": 0.07475540243795026,
+      "identical_poses": false,
+      "guard_on_repeat_identical": true,
+      "guard_on_repeat_rmse_m": 0.07475540243795026,
+      "density6_rmse_m": 0.07689377074425226
+    }
+  }
+}

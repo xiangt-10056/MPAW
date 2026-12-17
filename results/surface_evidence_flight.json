@@ -1,0 +1,116 @@
+{
+  "common_poses": 853,
+  "relative_pairs": 843,
+  "methods": {
+    "scan_mpaw": {
+      "position_rmse_m": 0.035321444312224316,
+      "position_p95_m": 0.05246049873974852,
+      "position_max_m": 0.0822362629199059,
+      "orientation_rmse_deg": 0.6514005558560447,
+      "end_to_start_distance_m": 0.5083246422324311,
+      "relative_translation_rmse_m": 0.016141172651897552,
+      "relative_rotation_rmse_deg": 0.34115067670763843,
+      "after_20s_anchor_rmse_m": 0.10285785592622639,
+      "latter_half_20s_anchor_rmse_m": 0.11866026316250991
+    },
+    "occlusion_mpaw": {
+      "position_rmse_m": 0.03566340795290552,
+      "position_p95_m": 0.05296166208011523,
+      "position_max_m": 0.08209911266259312,
+      "orientation_rmse_deg": 0.6555493813229236,
+      "end_to_start_distance_m": 0.509921195680518,
+      "relative_translation_rmse_m": 0.016138011222396928,
+      "relative_rotation_rmse_deg": 0.3467827658158706,
+      "after_20s_anchor_rmse_m": 0.10272581577536082,
+      "latter_half_20s_anchor_rmse_m": 0.11848493610115172
+    },
+    "context_mpaw": {
+      "position_rmse_m": 0.03531965013230585,
+      "position_p95_m": 0.05256668379234994,
+      "position_max_m": 0.08226781681368842,
+      "orientation_rmse_deg": 0.6515840831554905,
+      "end_to_start_distance_m": 0.5087462880655048,
+      "relative_translation_rmse_m": 0.016119264728576766,
+      "relative_rotation_rmse_deg": 0.3411925369837072,
+      "after_20s_anchor_rmse_m": 0.10286560473866883,
+      "latter_half_20s_anchor_rmse_m": 0.1186703826408152
+    },
+    "scan_weighted": {
+      "position_rmse_m": 0.03700247003775855,
+      "position_p95_m": 0.06724136585257712,
+      "position_max_m": 0.08124997359028688,
+      "orientation_rmse_deg": 0.6901679278678141,
+      "end_to_start_distance_m": 0.5148175406121477,
+      "relative_translation_rmse_m": 0.016917961703598123,
+      "relative_rotation_rmse_deg": 0.3533097581377768,
+      "after_20s_anchor_rmse_m": 0.11964003010888659,
+      "latter_half_20s_anchor_rmse_m": 0.13696141205765344
+    },
+    "occlusion_weighted": {
+      "position_rmse_m": 0.03928491738028509,
+      "position_p95_m": 0.06941972720259319,
+      "position_max_m": 0.089014453657971,
+      "orientation_rmse_deg": 0.755357996300802,
+      "end_to_start_distance_m": 0.5181436986624188,
+      "relative_translation_rmse_m": 0.019216786659163473,
+      "relative_rotation_rmse_deg": 0.4127715491144438,
+      "after_20s_anchor_rmse_m": 0.11957433174447982,
+      "latter_half_20s_anchor_rmse_m": 0.13868573123050912
+    },
+    "context_weighted": {
+      "position_rmse_m": 0.038029593600809465,
+      "position_p95_m": 0.06605748802853136,
+      "position_max_m": 0.08419575815501573,
+      "orientation_rmse_deg": 0.7607658328722015,
+      "end_to_start_distance_m": 0.5209615823181115,
+      "relative_translation_rmse_m": 0.019436238003565545,
+      "relative_rotation_rmse_deg": 0.4813329059008306,
+      "after_20s_anchor_rmse_m": 0.11466445521200337,
+      "latter_half_20s_anchor_rmse_m": 0.1315909457788692
+    },
+    "occlusion_observe": {
+      "position_rmse_m": 0.04100507512636257,
+      "position_p95_m": 0.0728868552944191,
+      "position_max_m": 0.1026509997441764,
+      "orientation_rmse_deg": 0.7212515149970258,
+      "end_to_start_distance_m": 0.5139710418597357,
+      "relative_translation_rmse_m": 0.01910366198218156,
+      "relative_rotation_rmse_deg": 0.3943296862823768,
+      "after_20s_anchor_rmse_m": 0.1178586480995738,
+      "latter_half_20s_anchor_rmse_m": 0.136227219059777
+    },
+    "occlusion_budget": {
+      "position_rmse_m": 0.03785277935240666,
+      "position_p95_m": 0.05322997183808765,
+      "position_max_m": 0.08262107961411139,
+      "orientation_rmse_deg": 0.6808234173387179,
+      "end_to_start_distance_m": 0.5111823456948699,
+      "relative_translation_rmse_m": 0.016482103723461563,
+      "relative_rotation_rmse_deg": 0.34386682484385994,
+      "after_20s_anchor_rmse_m": 0.10430140681057559,
+      "latter_half_20s_anchor_rmse_m": 0.11996228176329315
+    },
+    "flight_budget": {
+      "position_rmse_m": 0.03785277935240666,
+      "position_p95_m": 0.05322997183808765,
+      "position_max_m": 0.08262107961411139,
+      "orientation_rmse_deg": 0.6808234173387179,
+      "end_to_start_distance_m": 0.5111823456948699,
+      "relative_translation_rmse_m": 0.016482103723461563,
+      "relative_rotation_rmse_deg": 0.34386682484385994,
+      "after_20s_anchor_rmse_m": 0.10430140681057559,
+      "latter_half_20s_anchor_rmse_m": 0.11996228176329315
+    },
+    "flight_observe": {
+      "position_rmse_m": 0.04100507512636257,
+      "position_p95_m": 0.0728868552944191,
+      "position_max_m": 0.1026509997441764,
+      "orientation_rmse_deg": 0.7212515149970258,
+      "end_to_start_distance_m": 0.5139710418597357,
+      "relative_translation_rmse_m": 0.01910366198218156,
+      "relative_rotation_rmse_deg": 0.3943296862823768,
+      "after_20s_anchor_rmse_m": 0.1178586480995738,
+      "latter_half_20s_anchor_rmse_m": 0.136227219059777
+    }
+  }
+}

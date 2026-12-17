@@ -1,4 +1,7 @@
 {
+  "status": "Historical development runs only. Observe in the early within-budget mirror ablation corresponds to budget in the current 2 x 2 protocol. Do not combine with the final comparisons.",
+  "current_paired_results": "paired_validation.json",
+  "current_upstream_results": "upstream_validation.json",
   "schema_version": 1,
   "algorithm_name": "Mirror-Plane-Aware Adaptive Weighting (MPAW)",
   "algorithm_source_revision_used_for_replays": "f8523f20066bb1e30a827a4e11e11a01b73b21eb",
@@ -12,6 +15,38 @@
     "flight_max_interpolation_gap_s": 0.2,
     "ntu_viral_max_interpolation_gap_s": 0.1,
     "position_reference_only": "When reference orientation is absent, score position only and do not interpret orientation fields"
+  },
+  "schur_budget_guard_revalidation_2026_12_17": {
+    "source_files_sha256": {
+      "include/AdaptiveSchurBudget.hpp": "7803d1be45e7734fc9fa912947a4c302317037fce1d29bc70ad68c48ad76b3f0",
+      "src/laserMapping.cpp": "ba755e9d8e1be1eb0a5a0908838705884aec65b3cd876276dc26fbc7dc3fe7a3",
+      "tests/adaptive_schur_budget.cpp": "38947787a8ecbada2d472b9f19157d8d04993f08275c11461efd2b003604c89f"
+    },
+    "binary_sha256": "b19beeab2f34205a5a73c8a86b13338250e8f3db2ce01d0687b235221fdd01e7",
+    "user_mid360_bag_sha256": "01a722c9455104aa7c85dc3bd9516a8602de852467a93d0abd3d3fccaf02b34c",
+    "output_bag_sha256": "accb2eb7c2fdb12f3e85a1e4faf2f85d463fa4307fc4f4937017275952620b44",
+    "reference_type": "same-recording onboard /Odometry, not independent ground truth",
+    "pose_count": 853,
+    "trajectory_timestamps_positions_quaternions_identical_to_previous_replay": true,
+    "max_candidate_rows": 534,
+    "budget_decisions": {
+      "within_budget": 571,
+      "retained_subsets": 167,
+      "full_fallbacks": 115
+    },
+    "metrics_unchanged": {
+      "position_ate_rmse_m": 0.035321444312224316,
+      "position_ate_p95_m": 0.05246049873974852,
+      "translation_rpe_1s_rmse_m": 0.016141172651897552
+    },
+    "tests": {
+      "project_python_tests_passed": 34,
+      "cross_dataset_evaluation_tests_passed": 15,
+      "compiled_cpp_test_programs_passed": 7,
+      "ros_workspace_ctest_passed": "5/5",
+      "temporal_mirror_regression_tests_passed": 7
+    },
+    "interpretation": "The unbounded-size fallback and rank-degenerate full-observation behavior are covered by synthetic C++ tests. The user flight has at most 534 candidate rows, so this safety correction leaves its relative-reference trajectory unchanged and provides no new absolute-accuracy evidence."
   },
   "flight_mid360_user_recording": {
     "input_sha256": "01a722c9455104aa7c85dc3bd9516a8602de852467a93d0abd3d3fccaf02b34c",

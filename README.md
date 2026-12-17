@@ -6,6 +6,8 @@
 - [时序证据及权重](include/MpawEvidence.hpp)
 - [自适应测量预算](include/AdaptiveSchurBudget.hpp)
 - [Mid-360 实验配置](config/mpaw.yaml)
+- [完整实测结果、消融和失败案例](PAPER_READINESS.md)
+- [解析镜面试验与原版轨迹比较](experiments/README.md)
 
 ## 编译和测试
 
@@ -17,45 +19,88 @@ mkdir -p ~/mpaw_ws/src
 cd ~/mpaw_ws
 git clone -b codex/mpaw-temporal https://github.com/xiangt-10056/MPAW.git src/fast_lio
 catkin_make -j2 -DPYTHON_EXECUTABLE=/usr/bin/python3
-(cd build && ctest --output-on-failure)
+(cd build/fast_lio && ctest --output-on-failure)
+/usr/bin/python3 -m unittest discover -s src/fast_lio/tests -v
 source devel/setup.bash
 ```
 
-## 离线回放
+## 使用的配置
 
-示例标定针对开发设备，请根据实际设备修改外参、点时间和话题。转换器读取 /livox/lidar 上的 livox_ros_driver2/CustomMsg 和 /mavros/imu/data_raw。转换后使用带 ring 和纳秒时间偏移 t 的 PointCloud2。已有兼容格式的用户可跳过转换。
+实测配置的预算为 400 行，弱平移方向信息保留率为 0.90，镜面权重下限为 0.30。Mid-360 和两条 Hilti 走廊使用严格的相对信息保护。NTU VIRAL 的四条开发记录共用 [Ouster 配置](config/ntu_viral.yaml)，开启稠密观测条件，要求全量和子集的最小信息同时达标。对照用的 [严格保护配置](config/ntu_viral_strict.yaml) 保留在同一目录。其他设备应依据其标定和话题设置参数。
 
-```bash
-cd ~/mpaw_ws
-/usr/bin/python3 src/fast_lio/tools/convert_mid360.py flight_0.bag replay.bag
-mkdir -p "$PWD/audit"
-roslaunch fast_lio mpaw.launch audit_dir:="$PWD/audit"
-```
+## 同一输入的四组回放
 
-另一终端中运行
+以下示例从工作空间根目录运行。Mid-360 转换器读取 `/livox/lidar` 的 `livox_ros_driver2/CustomMsg` 和 `/mavros/imu/data_raw`，输出包含线号及纳秒偏移的 PointCloud2。请使用录制设备对应的外参、话题和时间单位。已有兼容数据时跳过转换。
 
 ```bash
 cd ~/mpaw_ws
 source devel/setup.bash
-rosbag play --clock replay.bag --topics /flight/mid360_points /mavros/imu/data_raw
+WS="$PWD"
+PKG="$WS/src/fast_lio"
+BIN="$WS/devel/lib/fast_lio/fastlio_mapping"
+OUT="$WS/experiment/flight"
+/usr/bin/python3 "$PKG/tools/convert_mid360.py" flight_0.bag replay.bag
+/usr/bin/python3 "$PKG/tools/replay_ablation.py" \
+  --binary "$BIN" --bag replay.bag --config "$PKG/config/mpaw.yaml" \
+  --output "$OUT" --expected 853 --rate 2 --clock-tail 10 \
+  --conditions observe budget mirror mpaw
 ```
 
-输出为 /Odometry。启动参数 weight 默认 0.30，设为 1.0 可运行只检测对照。每次使用独立的 audit_dir 以保留旧日志。mirror_ray.csv 中的 weighted_rows 记录实际降权行数。候选平面未经独立标注，检测结果不能直接视为真实镜面标签。
+`853` 只适用于本文自录输入。每个条件新建目录并启用独立 ROS master，只回放指定雷达和 IMU 话题，尾段只发时钟。脚本核对输出数量、单调时间戳和逐帧审计。重跑时请使用新的输出目录。`--diagnostics` 另开候选选择追踪，本文主实验未开启它。
+
+| 条件 | 自适应预算 | 镜面降权 | 用途 |
+|---|---|---|---|
+| observe | 关 | 关 | 保留检测过程的同程序对照 |
+| budget | 开 | 关 | 仅测试预算 |
+| mirror | 关 | 开 | 仅测试降权 |
+| mpaw | 开 | 开 | 完整方法 |
+
+单次交互运行可用 `roslaunch fast_lio mpaw.launch audit_dir:="$WS/audit"`，请先创建该目录。在另一终端执行 `rosbag play --clock replay.bag --topics /flight/mid360_points /mavros/imu/data_raw`。单独传 `weight:=1.0` 会保留预算，另外传 `budget_enabled:=false` 才对应 observe。输出为 `/Odometry`。每帧实际降权行数见 `mirror_ray.csv` 的 `weighted_rows`。
 
 ## 轨迹评测
 
-评测脚本支持 ROS bag 中的 `nav_msgs/Odometry`、`geometry_msgs/PoseStamped`，以及 TUM 八列位姿文本。脚本先按估计轨迹或参考轨迹的时间戳构造共同采样网格，再施加无尺度 SE(3) 刚体对齐，报告位置 ATE、姿态误差和指定时长的局部坐标系平移 RPE。默认仅对插值间隔不超过 0.2 秒的样本计分。稀疏参考点可将网格设为 `reference`，但这类数据通常不足以计算短时 RPE。
-
 ```bash
-python3 tools/evaluate_trajectory.py \
+/usr/bin/python3 "$PKG/tools/evaluate_trajectory.py" \
   --reference flight_0.bag --reference-topic /Odometry \
-  --estimate observe=observe/output.bag \
-  --estimate mpaw=mpaw/output.bag \
-  --rpe-seconds 1 5 10 \
-  --output evaluation.json
+  --estimate observe="$OUT/observe/output.bag" \
+  --estimate budget="$OUT/budget/output.bag" \
+  --estimate mirror="$OUT/mirror/output.bag" \
+  --estimate mpaw="$OUT/mpaw/output.bag" \
+  --max-interpolation-gap 0.2 --rpe-seconds 1 5 10 \
+  --output "$OUT/evaluation.json"
 ```
 
-参考轨迹的来源、坐标系、对齐规则、插值间隔和有效样本数应随论文结果一并说明。若位置参考点与估计机体原点存在已知杆臂，可用 `--estimate-position-offset X Y Z` 变换估计位置。仅有位置真值时使用 `--position-only`，避免把参考消息中的非真值姿态用于姿态和相对位姿指标。请勿将同一系统录入包中的机载里程计描述为外部真值。
+输入可以是 ROS 里程计、PoseStamped 或 TUM 八列文本。估计位置经机体系杆臂校正后做无尺度 SE(3) 对齐。只有位置参考时加 `--position-only`。Exp07 使用 `--grid reference`，其余序列用默认估计时刻。各序列的杆臂、插值上限、帧数、配置与输入校验值见[实验记录](results/paired_validation.json)。自录包中的机载里程计只能用于一致性比较。
+
+以下示例使用解压后的 NTU VIRAL SBS_02 原始 bag。参考话题只供回放后的评测使用。
+
+```bash
+SBS="$WS/experiment/sbs_02"
+BAG="$WS/sbs_02/sbs_02.bag"
+/usr/bin/python3 "$PKG/tools/replay_ablation.py" \
+  --binary "$BIN" --config "$PKG/config/ntu_viral.yaml" --bag "$BAG" \
+  --expected 3728 --rate 2.5 --clock-tail 12 --output "$SBS"
+/usr/bin/python3 "$PKG/tools/evaluate_trajectory.py" \
+  --reference "$BAG" --reference-topic /leica/pose/relative \
+  --estimate observe="$SBS/observe/output.bag" --estimate budget="$SBS/budget/output.bag" \
+  --estimate mirror="$SBS/mirror/output.bag" --estimate mpaw="$SBS/mpaw/output.bag" \
+  --max-interpolation-gap 0.1 --position-only \
+  --estimate-position-offset -0.293656 -0.012288 -0.273095 --output "$SBS/evaluation.json"
+```
+
+## 3DRef 反射候选评分
+
+直接读取 3DRef 的原始 raycast PLY 文件。下例使用完整 Seq1 Hesai，Ouster 请同时替换目录和传感器选项。
+
+```bash
+/usr/bin/python3 "$PKG/tools/evaluate_reflection_scores.py" \
+  --binary "$WS/devel/lib/fast_lio/mpaw_scan_scores" \
+  --input DATA/raw/seq1/raycast/hesai --sensor hesai \
+  --stride 3 --blind 0.5 --thresholds 0.55 0.75 0.90 \
+  --output reflection_scores.json
+```
+
+按传感器分别报告反射标签 5 的 AP、ROC AUC 和各阈值分类指标，排除未标注点。点级结果不能替代在线平面确认、实际降权计数或轨迹评测。线上默认使用 `surface_evidence: scan`。
 
 ## 论文验证状态
 
