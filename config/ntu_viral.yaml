@@ -1,0 +1,134 @@
+adaptive_noise:
+  enable: false
+baseline_diagnostics: true
+common:
+  imu_topic: /imu/imu
+  lid_topic: /os1_cloud_node1/points
+  time_offset_lidar_to_imu: 0.0
+  time_sync_en: false
+cube_side_length: 1000.0
+feature_extract_enable: false
+filter_size_corner: 0.5
+filter_size_map: 0.2
+filter_size_surf: 0.2
+geometry_audit:
+  enable: false
+geometry_diagnostics:
+  enable: false
+geometry_update_v2_enable: false
+mapping:
+  acc_cov: 0.06
+  b_acc_cov: 8.0e-05
+  b_gyr_cov: 3.0e-06
+  det_range: 100.0
+  extrinsic_R:
+  - 1.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  extrinsic_T:
+  - -0.05
+  - 0.0
+  - 0.055
+  extrinsic_est_en: false
+  fov_degree: 180.0
+  gyr_cov: 0.005
+max_iteration: 3
+mirror_ray:
+  min_depth: 0.065
+  surface_band: 0.06
+  temporal: true
+  weight: 0.3
+native_direction:
+  budget: 400
+  mode: schur
+  schur_minimum_retention: 0.9
+native_map:
+  mode: 'off'
+observability_enable: false
+observability_log_enable: false
+pcd_save:
+  interval: -1
+  pcd_save_en: false
+phase2e6:
+  csv: false
+  enable: false
+plane_pca_recovery:
+  enable: false
+point_filter_num: 4
+preprocess:
+  blind: 4.0
+  lidar_type: 3
+  scan_line: 16
+  specular_edge_structure_bonus: 0.25
+  specular_intensity_ratio_threshold: 2.0
+  specular_intensity_ratio_weight: 0.45
+  specular_nn_spread_threshold: 0.05
+  specular_nn_spread_weight: 0.1
+  specular_range_jump_threshold: 0.06
+  specular_range_jump_weight: 0.45
+  timestamp_unit: 3
+publish:
+  dense_publish_en: false
+  path_en: false
+  scan_bodyframe_pub_en: false
+  scan_publish_en: false
+reflection_evidence_observe: true
+runtime_pos_log_enable: false
+specular:
+  auto_mode_enable: false
+  confirm_cluster_frames: 5
+  confirm_cluster_min_points: 6
+  confirm_cluster_ratio_thr: 0.005
+  confirm_min_stable: 3
+  early_cluster_min_points: 3
+  early_cluster_ratio_thr: 0.002
+  early_cluster_voxel: 0.75
+  early_ema_beta: 0.85
+  early_intensity_thr: 0.4
+  early_min_points: 2
+  early_prearm_frames: 3
+  early_range_thr: 0.3
+  early_ratio_thr: 0.01
+  early_rise_thr: 0.0015
+  early_risk_enable: true
+  early_scan_thr: 0.5
+  early_score_thr: 0.55
+  early_sustain_cluster_ratio_thr: 0.012
+  early_sustain_ratio_thr: 0.22
+  enable: false
+  measurement_weight_enable: false
+  micro_enable: false
+  min_cluster_size: 8
+  min_plane_points: 8
+  mirror_cleanup_thr: 0.9
+  mirror_map_ramp_frames: 100
+  mirror_mode_min_confirmed_planes: 1
+  mirror_mode_plane_fallback_enable: false
+  mirror_mode_plane_sticky_frames: 0
+  mirror_mode_reflection_ratio_thr: 0.005
+  mirror_projection_ramp_frames: 800
+  mirror_ramp_enable: true
+  mirror_weight_ramp_frames: 300
+  pose_opt_enable: false
+  prearm_cooldown_frames: 60
+  prearm_timeout_frames: 15
+  prearm_weight_gain: 0.1
+  quarantine_delay_frames: 15
+  quarantine_enable: false
+  quarantine_intensity_thr: 0.4
+  quarantine_max_points: 100000
+  quarantine_min_map_gain: 0.5
+  quarantine_range_thr: 0.35
+  quarantine_release_ramp: 0.8
+  quarantine_scan_thr: 0.55
+  recover_frames: 100
+transport01:
+  output: ''
+  transport_fix_enable: true
+use_sim_time: true

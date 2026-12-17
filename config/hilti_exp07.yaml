@@ -1,0 +1,69 @@
+adaptive_noise:
+  enable: false
+baseline_diagnostics: true
+common:
+  imu_topic: /alphasense/imu
+  lid_topic: /exp07/points
+  time_offset_lidar_to_imu: 0.0
+  time_sync_en: false
+cube_side_length: 1000.0
+feature_extract_enable: false
+filter_size_map: 0.5
+filter_size_surf: 0.5
+geometry_diagnostics:
+  enable: false
+mapping:
+  acc_cov: 0.1
+  b_acc_cov: 0.0001
+  b_gyr_cov: 0.0001
+  det_range: 80.0
+  extrinsic_R:
+  - 0.0
+  - -1.0
+  - 0.0
+  - -1.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - -1.0
+  extrinsic_T:
+  - -0.000747
+  - -0.00855
+  - 0.055
+  extrinsic_est_en: false
+  fov_degree: 180.0
+  gyr_cov: 0.1
+max_iteration: 3
+mirror_ray:
+  min_depth: 0.065
+  surface_band: 0.06
+  temporal: true
+  weight: 0.3
+native_direction:
+  budget: 400
+  mode: schur
+  schur_minimum_retention: 0.9
+native_map:
+  mode: 'off'
+pcd_save:
+  interval: -1
+  pcd_save_en: false
+point_filter_num: 4
+preprocess:
+  blind: 1.0
+  lidar_type: 2
+  scan_line: 32
+  timestamp_unit: 0
+publish:
+  dense_publish_en: false
+  path_en: false
+  scan_bodyframe_pub_en: false
+  scan_publish_en: false
+reflection_evidence_observe: true
+specular:
+  confirm_min_stable: 3
+  enable: false
+  min_cluster_size: 8
+  min_plane_points: 8
+use_sim_time: true

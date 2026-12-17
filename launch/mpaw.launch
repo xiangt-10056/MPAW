@@ -2,12 +2,20 @@
   <arg name="config" default="$(find fast_lio)/config/mpaw.yaml"/>
   <arg name="audit_dir" default="$(env HOME)/.ros"/>
   <arg name="weight" default="0.30"/>
+  <arg name="budget_enabled" default="true"/>
+  <arg name="selection_diagnostics" default="false"/>
   <arg name="use_sim_time" default="true"/>
   <param name="use_sim_time" value="$(arg use_sim_time)"/>
   <rosparam command="load" file="$(arg config)"/>
+  <group unless="$(arg budget_enabled)">
+    <param name="native_direction/mode" type="str" value="off"/>
+    <param name="native_direction/schur_minimum_retention" type="double" value="0"/>
+  </group>
   <param name="mirror_ray/weight" value="$(arg weight)" type="double"/>
-  <param name="native_direction/audit" value="$(arg audit_dir)/selection.csv"/>
-  <param name="native_direction/samples" value="$(arg audit_dir)/samples.csv"/>
+  <group if="$(arg selection_diagnostics)">
+    <param name="native_direction/audit" value="$(arg audit_dir)/selection.csv"/>
+    <param name="native_direction/samples" value="$(arg audit_dir)/samples.csv"/>
+  </group>
   <param name="native_direction/schur_budget_audit" value="$(arg audit_dir)/budget.csv"/>
   <param name="mirror_ray/audit" value="$(arg audit_dir)/mirror_ray.csv"/>
   <node pkg="fast_lio" type="fastlio_mapping" name="laserMapping" output="screen" required="true">

@@ -102,7 +102,6 @@ double native_schur_minimum_gain_floor = 0.10;
 double native_schur_maximum_gain_ceiling = 0.40;
 bool native_schur_force_fallback = false;
 double native_schur_minimum_retention = 0.0;
-int native_schur_full_candidate_limit = 1600;
 std::ofstream native_schur_budget_audit;
 bool native_schur_use_full_scan = false;
 
@@ -4708,7 +4707,9 @@ void h_share_model(state_ikfom &s, esekfom::dyn_share_datastruct<double> &ekfom_
         pubAmnmSelectedPoints.publish(selected_msg);
     }
 
-    if (native_direction_audit.is_open())
+    // Row selection is part of the estimator. Writing a CSV must not enable it.
+    const bool audit_selection = native_direction_audit.is_open();
+    if (audit_selection || native_direction_mode != "off" || (mpaw_temporal && mirror_ray_audit.is_open()))
     {
         const double started = omp_get_wtime();
         const int full_rows = ekfom_data.h_x.rows();
@@ -4720,9 +4721,11 @@ void h_share_model(state_ikfom &s, esekfom::dyn_share_datastruct<double> &ekfom_
             native_direction_audit << ',' << weak.dot(info.translation_schur * weak);
         };
         std::vector<int> spatial, directional;
-        const auto full = native_direction::characterize(ekfom_data.h_x);
-        native_direction::Information spatial_info, directional_info;
         const bool selecting = native_direction_mask.empty();
+        const bool needs_schur = selecting && native_direction_mode == "schur";
+        const auto full = (audit_selection || needs_schur) ?
+            native_direction::characterize(ekfom_data.h_x) : native_direction::Information{};
+        native_direction::Information spatial_info, directional_info;
         if (selecting)
         {
             std::vector<Eigen::Vector3d> points, normals;
@@ -4788,10 +4791,16 @@ void h_share_model(state_ikfom &s, esekfom::dyn_share_datastruct<double> &ekfom_
                     residuals[row] = res_last[effective_indices[row]];
                 spatial = native_robust::select(points, normals, residuals, local_plane_quality, native_direction_budget);
             }
-            directional = native_direction::select(ekfom_data.h_x, native_direction_budget);
-            if (directional.size() != spatial.size()) throw std::runtime_error("native selector failed");
-            spatial_info = native_direction::characterize(native_direction::subset(ekfom_data.h_x, spatial));
-            directional_info = native_direction::characterize(native_direction::subset(ekfom_data.h_x, directional));
+            // Computing the unused comparison selector is expensive for dense scans.
+            if (audit_selection || native_direction_mode == "direction")
+            {
+                directional = native_direction::select(ekfom_data.h_x, native_direction_budget);
+                if (directional.size() != spatial.size()) throw std::runtime_error("native selector failed");
+                if (audit_selection)
+                    directional_info = native_direction::characterize(native_direction::subset(ekfom_data.h_x, directional));
+            }
+            if (audit_selection || needs_schur)
+                spatial_info = native_direction::characterize(native_direction::subset(ekfom_data.h_x, spatial));
             native_direction_mask.assign(feats_down_size, 0);
             std::vector<int> regional;
             if (native_direction_mode == "region")
@@ -4848,8 +4857,7 @@ void h_share_model(state_ikfom &s, esekfom::dyn_share_datastruct<double> &ekfom_
                 {
                     const auto decision = native_direction::adaptiveBudget(
                         full, fallback ? spatial_info : balanced_information, full_rows,
-                        native_direction_budget, native_schur_full_candidate_limit,
-                        native_schur_minimum_retention);
+                        native_direction_budget, native_schur_minimum_retention);
                     native_schur_use_full_scan = decision.use_full;
                     if (native_schur_budget_audit.is_open())
                         native_schur_budget_audit << baseline_frame_index << ',' << std::setprecision(17)
@@ -4866,7 +4874,7 @@ void h_share_model(state_ikfom &s, esekfom::dyn_share_datastruct<double> &ekfom_
                 native_direction_mode == "robust" ? spatial :
                 native_direction_mode == "random" ? randomized : native_direction_mode == "region" ? regional : directional;
             for (int row : chosen) native_direction_mask[effective_indices[row]] = 1;
-            if (baseline_frame_index % 100 == 0)
+            if (audit_selection && baseline_frame_index % 100 == 0)
             {
                 std::vector<unsigned char> spatial_rows(full_rows, 0), direction_rows(full_rows, 0), selected_rows(full_rows, 0);
                 for (int row : spatial) spatial_rows[row] = 1;
@@ -4879,7 +4887,7 @@ void h_share_model(state_ikfom &s, esekfom::dyn_share_datastruct<double> &ekfom_
                         native_direction_samples << ',' << ekfom_data.h_x(row, column);
                     native_direction_samples << ',' << ekfom_data.h(row) << ',' << int(spatial_rows[row])
                         << ',' << int(direction_rows[row]) << ','
-                        << int(native_schur_use_full_scan || selected_rows[row]) << '\n';
+                        << int(native_direction_mode == "off" || native_schur_use_full_scan || selected_rows[row]) << '\n';
                     if (native_geometry_samples.is_open())
                     {
                         const int original_index = effective_indices[row];
@@ -4934,12 +4942,15 @@ void h_share_model(state_ikfom &s, esekfom::dyn_share_datastruct<double> &ekfom_
                 }
             }
         }
-        native_direction_audit << std::setprecision(17) << baseline_frame_index << ',' << Measures.lidar_end_time
-            << ',' << baseline_measurement_calls << ',' << full_rows << ',' << kept;
-        write_information(full, full.weak_direction);
-        write_information(spatial_info, full.weak_direction);
-        write_information(directional_info, full.weak_direction);
-        native_direction_audit << ',' << 1000.0 * (omp_get_wtime() - started) << ',' << int(selecting) << '\n';
+        if (audit_selection)
+        {
+            native_direction_audit << std::setprecision(17) << baseline_frame_index << ',' << Measures.lidar_end_time
+                << ',' << baseline_measurement_calls << ',' << full_rows << ',' << kept;
+            write_information(full, full.weak_direction);
+            write_information(spatial_info, full.weak_direction);
+            write_information(directional_info, full.weak_direction);
+            native_direction_audit << ',' << 1000.0 * (omp_get_wtime() - started) << ',' << int(selecting) << '\n';
+        }
         if (kept < 6)
         {
             ekfom_data.valid = false;
@@ -5143,11 +5154,9 @@ int main(int argc, char** argv)
     native_schur_maximum_gain_ceiling = schur_maximum_gain_ceiling;
     native_schur_force_fallback = schur_force_fallback;
     nh.param<double>("native_direction/schur_minimum_retention", native_schur_minimum_retention, 0.0);
-    nh.param<int>("native_direction/schur_full_candidate_limit", native_schur_full_candidate_limit, 1600);
     if (!std::isfinite(native_schur_minimum_retention) || native_schur_minimum_retention < 0.0 ||
         native_schur_minimum_retention > 1.0 ||
-        (native_schur_minimum_retention > 0.0 && (native_direction_mode != "schur" ||
-         native_schur_full_candidate_limit <= native_direction_budget)))
+        (native_schur_minimum_retention > 0.0 && native_direction_mode != "schur"))
         throw std::runtime_error("invalid adaptive Schur budget parameters");
     std::string native_schur_budget_audit_path;
     nh.param<std::string>("native_direction/schur_budget_audit", native_schur_budget_audit_path, "");
@@ -5175,10 +5184,12 @@ int main(int argc, char** argv)
         if (!native_map_audit) throw std::runtime_error("native map audit unavailable");
         native_map_audit << "frame,timestamp,candidates,selected\n";
     }
+    if ((native_direction_mode != "off" || !native_audit_path.empty()) &&
+        (native_direction_budget < 6 || direction_soft_enable || dcreg_enable || measurement_selection_enable))
+        throw std::runtime_error("incompatible native direction settings");
     if (!native_audit_path.empty())
     {
-        if (!baseline_diagnostics || native_direction_budget < 6 || direction_soft_enable || dcreg_enable ||
-            measurement_selection_enable || native_samples_path.empty())
+        if (!baseline_diagnostics || native_samples_path.empty())
             throw std::runtime_error("incompatible native direction settings");
         native_direction_audit.open(native_audit_path);
         native_direction_samples.open(native_samples_path);
@@ -5191,7 +5202,6 @@ int main(int argc, char** argv)
         native_direction_audit << ",diagnostic_ms,selection_call\n";
         native_direction_samples << "frame,row,jtx,jty,jtz,jrx,jry,jrz,residual,spatial,direction,selected\n";
     }
-    else if (native_direction_mode != "off") throw std::runtime_error("native direction audit required");
     nh.param<bool>("schur_projection/enable", schur_projection_enable, false);
     nh.param<double>("schur_projection/threshold", schur_projection_threshold, 0.05);
     nh.param<double>("schur_projection/minimum_weight", schur_projection_minimum_weight, 0.25);
@@ -5515,10 +5525,11 @@ int main(int argc, char** argv)
         throw std::runtime_error("invalid mirror ray configuration");
     if (mpaw_temporal &&
         (!reflection_evidence_observe || specular_enable || adaptive_noise_enable ||
-         native_direction_mode != "schur" || robust_control_scale > 0.0 ||
+         (native_direction_mode != "schur" && native_direction_mode != "off") ||
+         measurement_selection_enable || robust_control_scale > 0.0 ||
          specular_confirm_min_stable < 2 || specular_confirm_min_stable > specular_history_length ||
          specular_min_cluster_size < 3 || specular_min_plane_points < 3))
-        throw std::runtime_error("temporal MPAW requires isolated Schur selection and multi-scan support");
+        throw std::runtime_error("temporal MPAW requires all rows or Schur selection and multi-scan support");
     if (!mirror_ray_audit_path.empty())
     {
         mirror_ray_audit.open(mirror_ray_audit_path);
