@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "algorithm_name": "Mirror-Plane-Aware Adaptive Weighting (MPAW)",
+  "algorithm_source_revision_used_for_replays": "f8523f20066bb1e30a827a4e11e11a01b73b21eb",
+  "mapping_executable_sha256": "b3580b0ddf0e546516ac7001bb9bf9b743c2aec139367af8a7b71e67e5acc6ba",
+  "evaluation_tool": "tools/evaluate_trajectory.py",
+  "evaluation_protocol": {
+    "alignment": "SE(3) rigid Umeyama fit over all common samples, no scale",
+    "ate_position": "Euclidean position error after alignment",
+    "rpe_translation": "local-frame relative translation error, no global alignment applied",
+    "trajectory_grid": "estimate timestamps",
+    "flight_max_interpolation_gap_s": 0.2,
+    "ntu_viral_max_interpolation_gap_s": 0.1,
+    "position_reference_only": "When reference orientation is absent, score position only and do not interpret orientation fields"
+  },
+  "flight_mid360_user_recording": {
+    "input_sha256": "01a722c9455104aa7c85dc3bd9516a8602de852467a93d0abd3d3fccaf02b34c",
+    "converted_lidar_imu_bag_sha256": "c78aa3657235ba0e89b821613afe9e477407e63742f269fe29c8e1d366eb2513",
+    "duration_s": 85.6,
+    "reference_topic": "/Odometry",
+    "reference_type": "onboard odometry recorded in the same bag, not independent ground truth",
+    "common_pose_count": 853,
+    "methods": {
+      "budget_and_mirror_off": {
+        "adaptive_schur": false,
+        "temporal_mirror_weight": false,
+        "position_ate_rmse_m": 0.04100507512636299,
+        "position_ate_median_m": 0.03302500773646728,
+        "position_ate_p95_m": 0.07288685529441975,
+        "rpe_translation_rmse_m": {
+          "1_s": 0.019103661982181566,
+          "5_s": 0.0368825362302993,
+          "10_s": 0.06044192409019736
+        }
+      },
+      "adaptive_schur_mirror_observe_only": {
+        "adaptive_schur": true,
+        "temporal_mirror_weight": true,
+        "mirror_weight": 1.0,
+        "position_ate_rmse_m": 0.037852779352404886,
+        "position_ate_median_m": 0.03624591767412565,
+        "position_ate_p95_m": 0.0532299718380851,
+        "rpe_translation_rmse_m": {
+          "1_s": 0.016482103723461566,
+          "5_s": 0.03068538784038448,
+          "10_s": 0.05050220020506042
+        },
+        "confirmed_plane_frames": 8,
+        "weighted_rows": 0
+      },
+      "full_mpaw": {
+        "adaptive_schur": true,
+        "temporal_mirror_weight": true,
+        "mirror_weight": 0.3,
+        "position_ate_rmse_m": 0.03532144431222328,
+        "position_ate_median_m": 0.03291092619055011,
+        "position_ate_p95_m": 0.05246049873974801,
+        "rpe_translation_rmse_m": {
+          "1_s": 0.016141172651897556,
+          "5_s": 0.029963381025220233,
+          "10_s": 0.049461060459432604
+        },
+        "confirmed_plane_frames": 8,
+        "weighted_rows": 31
+      }
+    },
+    "paired_deltas_observe_to_full": {
+      "position_ate_rmse_percent_lower": 6.686,
+      "position_ate_p95_percent_lower": 1.445,
+      "rpe_translation_1_s_percent_lower": 2.07,
+      "rpe_translation_5_s_percent_lower": 2.352,
+      "rpe_translation_10_s_percent_lower": 2.061
+    },
+    "local_1_s_rpe_windows_intersecting_weighted_interval": {
+      "active_frames": 8,
+      "weighted_rows": 31,
+      "observe_rmse_m": 0.011998533657516838,
+      "full_mpaw_rmse_m": 0.012681249359109888,
+      "full_mpaw_percent_higher": 5.69,
+      "independent_samples": 1
+    },
+    "interpretation": "Exploratory same-recording relative-consistency comparison. The apparent full-path ATE gain cannot be attributed to mirror weighting, and the short weighted interval has worse one-second RPE. This is not independent absolute-accuracy evidence.",
+    "budget_sensitivity": {
+      "binary_sha256": "b3580b0ddf0e546516ac7001bb9bf9b743c2aec139367af8a7b71e67e5acc6ba",
+      "reference": "same-bag onboard /Odometry; not independent ground truth",
+      "all_output_poses": 853,
+      "selection_audit_calls": 847,
+      "budget_400": {
+        "audit_candidate_rows": 276967,
+        "audit_kept_rows": 271242,
+        "candidate_reduction_percent": 2.067,
+        "position_ate_rmse_m": 0.03532144431222328,
+        "position_ate_p95_m": 0.05246049873974801,
+        "rpe_1_s_rmse_m": 0.016141172651897556,
+        "output_bag_sha256": "097595760a0604009259584216bdcd9d04300f9381a07ba0c1ce7190171e16b3",
+        "repeatability": "All 853 timestamp, position, and quaternion rows exactly match the earlier same-binary budget-400 replay."
+      },
+      "budget_200": {
+        "audit_candidate_rows": 276461,
+        "audit_kept_rows": 272110,
+        "candidate_reduction_percent": 1.574,
+        "full_fallback_frames": 648,
+        "position_ate_rmse_m": 0.04075524737786231,
+        "position_ate_p95_m": 0.07506583720598352,
+        "rpe_1_s_rmse_m": 0.01843024273191877,
+        "output_bag_sha256": "4147543123d14ab6a66b47a1f7d84075074fe60cfdbd20069b3830b4de6809f2"
+      },
+      "budget_200_delta_from_400_percent": {
+        "position_ate_rmse_higher": 15.384,
+        "position_ate_p95_higher": 43.09,
+        "rpe_1_s_rmse_higher": 14.182
+      },
+      "decision": "Keep budget 400 for this development configuration. Budget 200 gives worse relative-reference trajectory errors while reducing audited point-plane rows by only about 1.57%. This is a single exploratory flight recording, not a parameter generalization result."
+    }
+  },
+  "ntu_viral_nya01": {
+    "dataset": "NTU VIRAL nya_01, Nanyang Auditorium",
+    "bag_sha256": "8e8655cea434bf78cb037a05bde4726e72a434cd37197e309a97d0c376e10061",
+    "official_duration_s": 396.3,
+    "reference_topic": "/leica/pose/relative",
+    "reference_type": "Leica prism position only",
+    "body_to_prism_translation_m": [
+      -0.293656,
+      -0.012288,
+      -0.273095
+    ],
+    "estimate_pose_count_per_method": 3946,
+    "common_pose_count_at_0_1_s_limit": 3890,
+    "position_ate_rmse_m": 0.08015938966174704,
+    "position_ate_median_m": 0.0652464508928976,
+    "position_ate_p95_m": 0.13994811804244078,
+    "mirror_observe_candidate_frames": 1383,
+    "confirmed_planes": 0,
+    "weighted_rows": 0,
+    "observe_and_full_trajectory_identical": true,
+    "interpretation": "Different indoor geometry and external position reference. The mirror module did not produce a confirmed plane or change a measurement, so this is a no-regression control and not evidence of mirror-related accuracy gain."
+  },
+  "publication_readiness": {
+    "method_implementation_and_replay_code": "available",
+    "trajectory_evaluation_tests": 6,
+    "ctest_cases_passed": 4,
+    "independent_reflective_corridor_absolute_accuracy_demonstrated": false,
+    "submission_claim_supported": "Method prototype with transparent exploratory and no-regression results. A general localization-accuracy improvement claim needs additional independently surveyed reflective corridors and repeated runs.",
+    "budget_parameter_sensitivity": "Budget 200 tested against same binary and same bag. Position ATE RMSE increased 15.38% relative to budget 400 while the selected-row count reduction was only 1.57%. Keep budget 400 pending independent scene-level evaluation."
+  }
+}

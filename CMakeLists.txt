@@ -26,4 +26,7 @@ if(CATKIN_ENABLE_TESTING)
     target_link_libraries(test_${test_name} ${PCL_LIBRARIES})
     add_test(NAME ${test_name} COMMAND test_${test_name})
   endforeach()
+  add_test(NAME evaluate_trajectory
+    COMMAND ${PYTHON_EXECUTABLE} -m unittest discover
+      -s ${CMAKE_CURRENT_SOURCE_DIR}/tests -p test_evaluate_trajectory.py)
 endif()

@@ -9,7 +9,7 @@
 
 ## 编译和测试
 
-在 Ubuntu 20.04、ROS Noetic、PCL 1.10 环境验证。需要 catkin、pcl_ros、Eigen、OpenMP、glog、Python 3 开发头文件。转换脚本使用 ROS rosbag 和 NumPy。包名沿用 fast_lio，请使用独立的工作空间。
+在 Ubuntu 20.04、ROS Noetic、PCL 1.10 环境验证。需要 catkin、pcl_ros、Eigen、OpenMP、glog、Python 3 开发头文件。转换脚本使用 ROS rosbag 和 NumPy，轨迹评测器还需要 SciPy。包名沿用 fast_lio，请使用独立的工作空间。
 
 ```bash
 source /opt/ros/noetic/setup.bash
@@ -41,6 +41,25 @@ rosbag play --clock replay.bag --topics /flight/mid360_points /mavros/imu/data_r
 ```
 
 输出为 /Odometry。启动参数 weight 默认 0.30，设为 1.0 可运行只检测对照。每次使用独立的 audit_dir 以保留旧日志。mirror_ray.csv 中的 weighted_rows 记录实际降权行数。候选平面未经独立标注，检测结果不能直接视为真实镜面标签。
+
+## 轨迹评测
+
+评测脚本支持 ROS bag 中的 `nav_msgs/Odometry`、`geometry_msgs/PoseStamped`，以及 TUM 八列位姿文本。脚本先按估计轨迹或参考轨迹的时间戳构造共同采样网格，再施加无尺度 SE(3) 刚体对齐，报告位置 ATE、姿态误差和指定时长的局部坐标系平移 RPE。默认仅对插值间隔不超过 0.2 秒的样本计分。稀疏参考点可将网格设为 `reference`，但这类数据通常不足以计算短时 RPE。
+
+```bash
+python3 tools/evaluate_trajectory.py \
+  --reference flight_0.bag --reference-topic /Odometry \
+  --estimate observe=observe/output.bag \
+  --estimate mpaw=mpaw/output.bag \
+  --rpe-seconds 1 5 10 \
+  --output evaluation.json
+```
+
+参考轨迹的来源、坐标系、对齐规则、插值间隔和有效样本数应随论文结果一并说明。若位置参考点与估计机体原点存在已知杆臂，可用 `--estimate-position-offset X Y Z` 变换估计位置。仅有位置真值时使用 `--position-only`，避免把参考消息中的非真值姿态用于姿态和相对位姿指标。请勿将同一系统录入包中的机载里程计描述为外部真值。
+
+## 论文验证状态
+
+当前可复现的源码、方法说明和实验边界见 [PAPER_READINESS.md](PAPER_READINESS.md)。该文件区分了自录包内参考结果和公开数据的跨场景控制结果，并说明哪些结论仍需带外部真值的镜面走廊数据支持。
 
 ## 来源
 
