@@ -4453,6 +4453,17 @@ void h_share_model(state_ikfom &s, esekfom::dyn_share_datastruct<double> &ekfom_
     int low_weight_count = 0;
     mirror_ray_active_rows = 0;
     mirror_surface_active_rows = 0;
+    // A single surface-band match is too weak to justify changing the
+    // measurement system until it has persisted across the support history.
+    // Dense reflective returns with two or more same-frame matches remain
+    // eligible immediately, while isolated normal-scene coincidences do not.
+    const int surface_match_count = mirror_ray_frozen ?
+        static_cast<int>(std::count(mirror_ray_matches.begin(), mirror_ray_matches.end(), 2)) : 0;
+    int surface_support_scans = confirmed_specular_planes.empty() ? 0 : specular_history_length;
+    for (const auto &plane : confirmed_specular_planes)
+        surface_support_scans = std::min(surface_support_scans, plane.stable_count);
+    const bool surface_weighting_confirmed =
+        surface_match_count >= 2 || (surface_match_count >= 1 && surface_support_scans >= 8);
 
     for (int i = 0; i < effct_feat_num; i++)
     {
@@ -4487,7 +4498,7 @@ void h_share_model(state_ikfom &s, esekfom::dyn_share_datastruct<double> &ekfom_
             final_weight *= mirror_ray_weight;
             ++mirror_ray_active_rows;
         }
-        if (mirror_ray_frozen && mirror_ray_matches[orig_idx] == 2)
+        if (mirror_ray_frozen && surface_weighting_confirmed && mirror_ray_matches[orig_idx] == 2)
         {
             double surface_risk = mpaw_temporal ? mpaw_surface_risk[orig_idx] : 1.0;
             if (mirror_surface_residual_scale > 0.0)
